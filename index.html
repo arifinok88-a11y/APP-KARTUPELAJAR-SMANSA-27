@@ -458,14 +458,24 @@
           <div class="preview-sticky">
             <div style="font-size:12px; font-weight:700; color:#334155;">PRATINJAU KARTU PELAJAR (CR80: 85.6 × 54 mm)</div>
 
-            <div class="color-toolbar">
-              <span style="font-size:11.5px; font-weight:600; color:#334155; margin-right:4px;">Warna:</span>
-              <button type="button" class="swatch-btn active" title="Biru Muda KTP" style="background:#38bdf8;" onclick="setPresetColor('theme-ktp-blue', this)"></button>
-              <button type="button" class="swatch-btn" title="Biru Langit Cerah" style="background:#60a5fa;" onclick="setPresetColor('theme-slate', this)"></button>
-              <button type="button" class="swatch-btn" title="Tosca Biru Muda" style="background:#2dd4bf;" onclick="setPresetColor('theme-emerald', this)"></button>
-              <button type="button" class="swatch-btn" title="Biru Es Pastel" style="background:#7dd3fc;" onclick="setPresetColor('theme-burgundy', this)"></button>
-              <input type="color" id="customHeaderColor" title="Warna Header Kustom" value="#0284c7" onchange="applyCustomColors()" />
-              <input type="color" id="customAccentColor" title="Warna Aksen Kustom" value="#0369a1" onchange="applyCustomColors()" />
+            <div class="color-toolbar" style="flex-direction:column; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; width:100%;">
+                <span style="font-size:11.5px; font-weight:700; color:#0f172a; min-width:88px; text-align:left;">1. Warna Header:</span>
+                <button type="button" class="swatch-btn active" title="Biru Muda KTP" style="background:#38bdf8;" onclick="setHeaderPreset('rgba(3, 105, 161, 0.78) 0%, rgba(2, 132, 199, 0.68) 50%, rgba(56, 189, 248, 0.58) 100%', '#0284c7', this)"></button>
+                <button type="button" class="swatch-btn" title="Biru Langit Cerah" style="background:#60a5fa;" onclick="setHeaderPreset('rgba(29, 78, 216, 0.74) 0%, rgba(96, 165, 250, 0.62) 100%', '#1d4ed8', this)"></button>
+                <button type="button" class="swatch-btn" title="Tosca Biru Muda" style="background:#2dd4bf;" onclick="setHeaderPreset('rgba(15, 118, 110, 0.76) 0%, rgba(45, 212, 191, 0.58) 100%', '#0f766e', this)"></button>
+                <button type="button" class="swatch-btn" title="Navy Royal" style="background:#1e3a8a;" onclick="setHeaderPreset('rgba(15, 23, 42, 0.84) 0%, rgba(30, 58, 138, 0.74) 100%', '#1e3a8a', this)"></button>
+                <input type="color" id="customHeaderColor" title="Warna Header Kustom (Atas)" value="#0284c7" onchange="applyHeaderCustomColor()" />
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; width:100%; border-top:1px dashed #cbd5e1; padding-top:6px;">
+                <span style="font-size:11.5px; font-weight:700; color:#0f172a; min-width:88px; text-align:left;">2. Warna Kartu:</span>
+                <button type="button" class="swatch-btn active" title="Biru Muda Transparan" style="background:#bae6fd;" onclick="setCardBodyPreset('linear-gradient(180deg, rgba(224, 242, 254, 0.52) 0%, rgba(186, 230, 253, 0.42) 55%, rgba(125, 211, 252, 0.34) 100%)', this)"></button>
+                <button type="button" class="swatch-btn" title="Biru Es Pastel" style="background:#dbeafe;" onclick="setCardBodyPreset('linear-gradient(180deg, rgba(239, 246, 255, 0.56) 0%, rgba(219, 234, 254, 0.44) 100%)', this)"></button>
+                <button type="button" class="swatch-btn" title="Mint Transparan" style="background:#ccfbf1;" onclick="setCardBodyPreset('linear-gradient(180deg, rgba(240, 253, 250, 0.56) 0%, rgba(204, 251, 241, 0.44) 100%)', this)"></button>
+                <button type="button" class="swatch-btn" title="Krem Lembut" style="background:#fef3c7;" onclick="setCardBodyPreset('linear-gradient(180deg, rgba(255, 251, 235, 0.58) 0%, rgba(254, 243, 199, 0.44) 100%)', this)"></button>
+                <input type="color" id="customCardBodyColor" title="Warna Halaman Kartu Kustom (Bawah)" value="#bae6fd" onchange="applyCardBodyCustomColor()" />
+                <input type="color" id="customAccentColor" title="Warna Aksen Garis Kustom" value="#0369a1" onchange="applyCustomColors()" style="display:none;" />
+              </div>
             </div>
 
             <div class="cards-stack">
@@ -719,29 +729,61 @@
       else el.style.removeProperty('--kp-accent');
     }
 
+    const cardStyleState = {
+      headerGrad: 'linear-gradient(135deg, rgba(3, 105, 161, 0.78) 0%, rgba(2, 132, 199, 0.68) 50%, rgba(56, 189, 248, 0.58) 100%)',
+      accent: 'rgba(2, 132, 199, 0.65)',
+      bodyGrad: 'linear-gradient(180deg, rgba(224, 242, 254, 0.52) 0%, rgba(186, 230, 253, 0.42) 55%, rgba(125, 211, 252, 0.34) 100%)'
+    };
+
+    function syncCardStylesToPreviews() {
+      const front = document.getElementById('kartuPreviewFront');
+      const back = document.getElementById('kartuPreviewBack');
+      [front, back].forEach(el => {
+        if (!el) return;
+        el.style.setProperty('--kp-header-bg', cardStyleState.headerGrad);
+        el.style.setProperty('--kp-accent', cardStyleState.accent);
+        el.style.setProperty('--kp-body-bg', cardStyleState.bodyGrad);
+      });
+    }
+
     function updateCardTheme(themeClass) {
       applyThemeToElement(document.getElementById('kartuPreviewFront'), themeClass);
       applyThemeToElement(document.getElementById('kartuPreviewBack'), themeClass);
-      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+      syncCardStylesToPreviews();
     }
 
-    function setPresetColor(themeClass, btn) {
-      document.getElementById('kpTheme').value = themeClass;
-      updateCardTheme(themeClass);
+    function setHeaderPreset(stops, accentHex, btn) {
+      cardStyleState.headerGrad = `linear-gradient(135deg, ${stops})`;
+      cardStyleState.accent = accentHex;
+      syncCardStylesToPreviews();
+      const rows = btn?.parentElement?.querySelectorAll('.swatch-btn') || [];
+      rows.forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
     }
 
-    function applyCustomColors() {
+    function applyHeaderCustomColor() {
       const h = document.getElementById('customHeaderColor').value;
-      const a = document.getElementById('customAccentColor').value;
-      const grad = `linear-gradient(135deg, rgba(3, 105, 161, 0.76) 0%, ${h}b3 60%, rgba(125, 211, 252, 0.55) 100%)`;
-      const themeClass = document.getElementById('kpTheme').value || 'theme-navy';
-      const bodyGrad = `linear-gradient(180deg, rgba(224, 242, 254, 0.52) 0%, rgba(186, 230, 253, 0.38) 55%, ${h}2e 100%)`;
-      document.getElementById('kartuPreviewFront').style.setProperty('--kp-body-bg', bodyGrad);
-      document.getElementById('kartuPreviewBack').style.setProperty('--kp-body-bg', bodyGrad);
-      applyThemeToElement(document.getElementById('kartuPreviewFront'), themeClass, grad, a);
-      applyThemeToElement(document.getElementById('kartuPreviewBack'), themeClass, grad, a);
-      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+      cardStyleState.headerGrad = `linear-gradient(135deg, ${h}d9 0%, ${h}a6 65%, rgba(125, 211, 252, 0.52) 100%)`;
+      cardStyleState.accent = h;
+      syncCardStylesToPreviews();
+    }
+
+    function setCardBodyPreset(bodyGrad, btn) {
+      cardStyleState.bodyGrad = bodyGrad;
+      syncCardStylesToPreviews();
+      const rows = btn?.parentElement?.querySelectorAll('.swatch-btn') || [];
+      rows.forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function applyCardBodyCustomColor() {
+      const c = document.getElementById('customCardBodyColor').value;
+      cardStyleState.bodyGrad = `linear-gradient(180deg, ${c}9e 0%, ${c}75 60%, rgba(186, 230, 253, 0.34) 100%)`;
+      syncCardStylesToPreviews();
+    }
+
+    function applyCustomColors() {
+      applyHeaderCustomColor();
     }
 
     function generateBarcode(svgEl, nisn, nama) {
@@ -1107,7 +1149,8 @@
 
       const t = getCurrentThemeStyles();
       container.querySelectorAll('.batch-card-el').forEach(el => {
-        applyThemeToElement(el, t.themeClass, t.customHeader, t.customAccent);
+        applyThemeToElement(el, t.themeClass, cardStyleState.headerGrad, cardStyleState.accent);
+        el.style.setProperty('--kp-body-bg', cardStyleState.bodyGrad);
       });
       items.forEach((d, idx) => {
         const id = mode === 'duplex' ? `bc_dup_${idx}` : `bc_batch_${idx}`;
