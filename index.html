@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Kartu Pelajar - SMA Negeri 1 Nanga Pinoh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-surface: #f1f5f9;
+      --card-bg: #ffffff;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius: 10px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+
+      /* Running text hijau muda */
+      --ticker-bg: linear-gradient(90deg, #dcfce7 0%, #bbf7d0 50%, #dcfce7 100%);
+      --ticker-border: #86efac;
+      --ticker-text: #14532d;
+      --ticker-badge: #16a34a;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { margin: 0; background: var(--bg-surface); color: var(--text-main); }
+
+    /* ===== HALAMAN LOGIN ===== */
+    #loginView {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1e293b 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 32px;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .login-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+    .login-card h1 { font-size: 20px; margin: 0 0 6px; color: var(--text-main); }
+    .login-card p { font-size: 13px; color: var(--text-muted); margin: 0 0 24px; }
+
+    /* ===== FORM & INPUT ===== */
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary-hover);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ===== DASHBOARD ===== */
+    #appView { display: none; min-height: 100vh; }
+    .navbar {
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .navbar-title { font-weight: 700; font-size: 15px; }
+    .navbar-sub { font-size: 12px; color: #94a3b8; }
+
+    /* ===== RUNNING TEXT HIJAU MUDA ===== */
+    .running-text-bar {
+      background: var(--ticker-bg);
+      border-top: 1px solid var(--ticker-border);
+      border-bottom: 1px solid var(--ticker-border);
+      color: var(--ticker-text);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      height: 38px;
+    }
+    .running-text-label {
+      flex-shrink: 0;
+      background: var(--ticker-badge);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 0 14px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      z-index: 2;
+    }
+    .running-text-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .running-text-track {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      padding-left: 100%;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .running-text-viewport:hover .running-text-track {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container { max-width: 1120px; margin: 28px auto; padding: 0 20px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .panel {
+      display: none;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+    .panel.active { display: block; }
+    .panel-title { font-size: 16px; font-weight: 700; margin: 0 0 18px; color: var(--primary); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      font-weight: 600;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    /* ===== ALERT ===== */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .alert.success { display: block; background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="loginView">
+    <div class="login-card">
+      <span class="login-badge">ADMINISTRATOR</span>
+      <h1>SMA Negeri 1 Nanga Pinoh</h1>
+      <p>Masuk untuk mengelola database & pengaturan Kartu Pelajar.</p>
+      <div id="loginAlert" class="alert"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminPassword">Password Admin</label>
+          <input type="password" id="adminPassword" placeholder="Masukkan password..." required />
+        </div>
+        <button type="submit" id="btnLogin" class="btn btn-primary">Masuk ke Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD UTAMA -->
+  <div id="appView">
+    <nav class="navbar">
+      <div>
+        <div class="navbar-title">Generator Kartu Pelajar</div>
+        <div class="navbar-sub">SMA Negeri 1 Nanga Pinoh • Terhubung ke Google Drive & Sheets</div>
+      </div>
+      <button class="btn btn-secondary" onclick="logout()">Keluar</button>
+    </nav>
+
+    <!-- RUNNING TEXT SEKOLAH (HIJAU MUDA) -->
+    <div class="running-text-bar" role="region" aria-label="Pengumuman Sekolah">
+      <div class="running-text-label">INFO SEKOLAH</div>
+      <div class="running-text-viewport">
+        <div id="runningTextContent" class="running-text-track">
+          Selamat datang di Sistem Generator Kartu Pelajar SMA Negeri 1 Nanga Pinoh — Jl. Kota Baru Km. 1, Nanga Pinoh, Kab. Melawi.
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tabSiswa', this)">Data Siswa</button>
+        <button class="tab-btn" onclick="switchTab('tabTambah', this)">Tambah Manual</button>
+        <button class="tab-btn" onclick="switchTab('tabPengaturan', this)">Pengaturan Kartu</button>
+        <button class="tab-btn" onclick="switchTab('tabPassword', this)">Keamanan</button>
+      </div>
+
+      <!-- TAB 1: DATA SISWA -->
+      <div id="tabSiswa" class="panel active">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2 class="panel-title" style="margin:0;">Daftar Siswa (Google Sheets)</h2>
+          <button class="btn btn-secondary" onclick="muatDataSiswa()">Muat Ulang Data</button>
+        </div>
+        <div id="siswaAlert" class="alert" style="margin-top:12px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Lengkap</th>
+                <th>NIS</th>
+                <th>NISN</th>
+                <th>TTL</th>
+                <th>Alamat</th>
+                <th>Foto</th>
+              </tr>
+            </thead>
+            <tbody id="tabelSiswaBody">
+              <tr><td colspan="7" style="text-align:center; color:#64748b;">Klik "Muat Ulang Data" atau login ulang untuk menampilkan data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: TAMBAH MANUAL -->
+      <div id="tabTambah" class="panel">
+        <h2 class="panel-title">Tambah Data Siswa Manual</h2>
+        <div id="tambahAlert" class="alert"></div>
+        <form id="formTambahSiswa">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nama Lengkap *</label>
+              <input type="text" id="inNama" required placeholder="Contoh: Budi Santoso" />
+            </div>
+            <div class="form-group">
+              <label>NIS</label>
+              <input type="text" id="inNis" placeholder="Nomor Induk Siswa" />
+            </div>
+            <div class="form-group">
+              <label>NISN</label>
+              <input type="text" id="inNisn" placeholder="Nomor Induk Siswa Nasional" />
+            </div>
+            <div class="form-group">
+              <label>Tempat, Tanggal Lahir</label>
+              <input type="text" id="inTtl" placeholder="Nanga Pinoh, 01 Januari 2009" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Alamat Siswa</label>
+            <textarea id="inAlamat" rows="2" placeholder="Alamat lengkap siswa..."></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Link Foto Google Drive (Opsional)</label>
+              <input type="url" id="inLinkFoto" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="form-group">
+              <label>Atau Upload Pas Foto ke Drive</label>
+              <input type="file" id="inFileFoto" accept="image/*" />
+            </div>
+          </div>
+          <button type="submit" id="btnSimpanSiswa" class="btn btn-primary" style="width:auto;">Simpan ke Google Sheets</button>
+        </form>
+      </div>
+
+      <!-- TAB 3: PENGATURAN KARTU -->
+      <div id="tabPengaturan" class="panel">
+        <h2 class="panel-title">Pengaturan Instansi & Cetak Kartu</h2>
+        <div id="configAlert" class="alert"></div>
+        <form id="formPengaturan">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Provinsi</label>
+              <input type="text" id="cfgProvinsi" placeholder="PEMERINTAH PROVINSI KALIMANTAN BARAT" />
+            </div>
+            <div class="form-group">
+              <label>Dinas</label>
+              <input type="text" id="cfgDinas" placeholder="DINAS PENDIDIKAN DAN KEBUDAYAAN" />
+            </div>
+            <div class="form-group">
+              <label>Nama Sekolah</label>
+              <input type="text" id="cfgSekolah" value="SMA NEGERI 1 NANGA PINOH" />
+            </div>
+            <div class="form-group">
+              <label>Alamat Sekolah</label>
+              <input type="text" id="cfgAlamat" value="Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672" />
+            </div>
+            <div class="form-group">
+              <label>Nama Kepala Sekolah</label>
+              <input type="text" id="cfgKepsek" />
+            </div>
+            <div class="form-group">
+              <label>NIP Kepala Sekolah</label>
+              <input type="text" id="cfgNip" />
+            </div>
+            <div class="form-group">
+              <label>Tempat Terbit</label>
+              <input type="text" id="cfgTempat" value="Nanga Pinoh" />
+            </div>
+            <div class="form-group">
+              <label>Moto / Slogan</label>
+              <input type="text" id="cfgMoto" />
+            </div>
+            <div class="form-group">
+              <label>Mode Barcode</label>
+              <select id="cfgBarcode">
+                <option value="nis">NIS</option>
+                <option value="nisn">NISN</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Ukuran Kertas</label>
+              <select id="cfgKertas">
+                <option value="A4">A4</option>
+                <option value="F4">F4</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Teks Running Text Sekolah (Hijau Muda)</label>
+            <input type="text" id="cfgRunningText" placeholder="Kosongkan untuk otomatis memakai Nama Sekolah, Alamat, dan Moto..." />
+          </div>
+          <button type="submit" id="btnSimpanConfig" class="btn btn-primary" style="width:auto;">Simpan Pengaturan</button>
+        </form>
+      </div>
+
+      <!-- TAB 4: KEAMANAN -->
+      <div id="tabPassword" class="panel">
+        <h2 class="panel-title">Ubah Password Admin</h2>
+        <div id="passAlert" class="alert"></div>
+        <form id="formPassword" style="max-width:400px;">
+          <div class="form-group">
+            <label>Password Lama</label>
+            <input type="password" id="passLama" required />
+          </div>
+          <div class="form-group">
+            <label>Password Baru (min. 4 karakter)</label>
+            <input type="password" id="passBaru" required minlength="4" />
+          </div>
+          <button type="submit" id="btnUbahPass" class="btn btn-primary" style="width:auto;">Perbarui Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+    const GAS_API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
+    const RUNNING_TEXT_STORAGE_KEY = 'sman1_np_running_text';
+
+    function terapkanRunningText(customText, config = {}) {
+      const el = document.getElementById('runningTextContent');
+      if (!el) return;
+
+      const sekolah = (config.sekolah || document.getElementById('cfgSekolah')?.value || 'SMA NEGERI 1 NANGA PINOH').trim();
+      const alamat = (config.alamatSekolah || document.getElementById('cfgAlamat')?.value || '').trim();
+      const moto = (config.moto || document.getElementById('cfgMoto')?.value || '').trim();
+
+      const fallbackParts = [
+        `Selamat datang di Sistem Generator Kartu Pelajar ${sekolah}`,
+        alamat ? `Alamat: ${alamat}` : '',
+        moto ? `Moto: ${moto}` : ''
+      ].filter(Boolean);
+
+      const finalText = (customText && customText.trim())
+        ? customText.trim()
+        : fallbackParts.join('  •  ');
+
+      el.textContent = finalText;
+    }
+
+    async function callAPI(action, payload = {}) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      return await res.json();
+    }
+
+    function showAlert(id, msg, type = 'error') {
+      const el = document.getElementById(id);
+      el.className = 'alert ' + type;
+      el.textContent = msg;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Inisialisasi running text dari localStorage saat halaman dibuka
+    const savedRunningText = localStorage.getItem(RUNNING_TEXT_STORAGE_KEY) || '';
+    document.getElementById('cfgRunningText').value = savedRunningText;
+    terapkanRunningText(savedRunningText);
+
+    // LOGIN
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.textContent = 'Memverifikasi...';
+      try {
+        const res = await callAPI('login', { password: document.getElementById('adminPassword').value });
+        if (res.status === 'sukses') {
+          document.getElementById('loginView').style.display = 'none';
+          document.getElementById('appView').style.display = 'block';
+          muatDataSiswa();
+          muatPengaturan();
+        } else {
+          showAlert('loginAlert', res.pesan, 'error');
+        }
+      } catch (err) {
+        showAlert('loginAlert', 'Gagal terhubung ke server Google Apps Script.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk ke Panel';
+      }
+    });
+
+    function logout() {
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('loginView').style.display = 'flex';
+    }
+
+    // MUAT DATA SISWA
+    async function muatDataSiswa() {
+      const tbody = document.getElementById('tabelSiswaBody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>';
+      try {
+        const res = await callAPI('getDataSiswa');
+        if (res.status === 'sukses') {
+          if (!res.data.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data siswa.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = res.data.map((s, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${s.nama}</strong></td>
+              <td>${s.nis}</td>
+              <td>${s.nisn}</td>
+              <td>${s.ttl}</td>
+              <td>${s.alamat}</td>
+              <td>${s.linkFoto ? `<a href="${s.linkFoto}" target="_blank" style="color:#1d4ed8;">Lihat</a>` : '-'}</td>
+            </tr>
+          `).join('');
+        } else {
+          showAlert('siswaAlert', res.pesan, 'error');
+        }
+      } catch (err) {
+        showAlert('siswaAlert', 'Gagal memuat data siswa.', 'error');
+      }
+    }
+
+    // TAMBAH SISWA
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('formTambahSiswa').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpanSiswa');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const fileInput = document.getElementById('inFileFoto').files[0];
+        const fotoBase64 = fileInput ? await fileToBase64(fileInput) : '';
+        const payload = {
+          nama: document.getElementById('inNama').value,
+          nis: document.getElementById('inNis').value,
+          nisn: document.getElementById('inNisn').value,
+          ttl: document.getElementById('inTtl').value,
+          alamat: document.getElementById('inAlamat').value,
+          linkFoto: document.getElementById('inLinkFoto').value,
+          fotoBase64
+        };
+        const res = await callAPI('tambahSiswa', { payload });
+        if (res.status === 'sukses') {
+          showAlert('tambahAlert', res.pesan, 'success');
+          e.target.reset();
+          muatDataSiswa();
+        } else {
+          showAlert('tambahAlert', res.pesan, 'error');
+        }
+      } catch (err) {
+        showAlert('tambahAlert', 'Terjadi kesalahan saat menyimpan data.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan ke Google Sheets';
+      }
+    });
+
+    // MUAT & SIMPAN PENGATURAN
+    async function muatPengaturan() {
+      try {
+        const res = await callAPI('muatPengaturan');
+        if (res.status === 'sukses' && res.config) {
+          const c = res.config;
+          document.getElementById('cfgProvinsi').value = c.provinsi || '';
+          document.getElementById('cfgDinas').value = c.dinas || '';
+          document.getElementById('cfgSekolah').value = c.sekolah || '';
+          document.getElementById('cfgAlamat').value = c.alamatSekolah || '';
+          document.getElementById('cfgKepsek').value = c.kepsek || '';
+          document.getElementById('cfgNip').value = c.nip || '';
+          document.getElementById('cfgTempat').value = c.tempatTerbit || '';
+          document.getElementById('cfgMoto').value = c.moto || '';
+          document.getElementById('cfgBarcode').value = c.barcodeMode || 'nis';
+          document.getElementById('cfgKertas').value = c.ukuranKertas || 'A4';
+
+          const storedRunning = localStorage.getItem(RUNNING_TEXT_STORAGE_KEY) || '';
+          terapkanRunningText(storedRunning, c);
+        }
+      } catch (err) {}
+    }
+
+    document.getElementById('formPengaturan').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpanConfig');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const runningTextInput = document.getElementById('cfgRunningText').value.trim();
+        localStorage.setItem(RUNNING_TEXT_STORAGE_KEY, runningTextInput);
+
+        const config = {
+          provinsi: document.getElementById('cfgProvinsi').value,
+          dinas: document.getElementById('cfgDinas').value,
+          sekolah: document.getElementById('cfgSekolah').value,
+          alamatSekolah: document.getElementById('cfgAlamat').value,
+          kepsek: document.getElementById('cfgKepsek').value,
+          nip: document.getElementById('cfgNip').value,
+          tempatTerbit: document.getElementById('cfgTempat').value,
+          moto: document.getElementById('cfgMoto').value,
+          barcodeMode: document.getElementById('cfgBarcode').value,
+          ukuranKertas: document.getElementById('cfgKertas').value
+        };
+        terapkanRunningText(runningTextInput, config);
+
+        const res = await callAPI('simpanPengaturan', { config });
+        showAlert('configAlert', res.pesan, res.status === 'sukses' ? 'success' : 'error');
+      } catch (err) {
+        showAlert('configAlert', 'Gagal menyimpan pengaturan.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan Pengaturan';
+      }
+    });
+
+    // UBAH PASSWORD
+    document.getElementById('formPassword').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnUbahPass');
+      btn.disabled = true;
+      try {
+        const res = await callAPI('ubahPassword', {
+          passwordLama: document.getElementById('passLama').value,
+          passwordBaru: document.getElementById('passBaru').value
+        });
+        showAlert('passAlert', res.pesan, res.status === 'sukses' ? 'success' : 'error');
+        if (res.status === 'sukses') e.target.reset();
+      } catch (err) {
+        showAlert('passAlert', 'Gagal mengubah password.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
