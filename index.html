@@ -224,6 +224,25 @@
     .print-sheet.sheet-a4 { width: 210mm; min-height: 297mm; }
     .print-sheet.sheet-f4 { width: 215mm; min-height: 330mm; }
 
+
+    .duplex-page {
+      page-break-after: always; break-after: page;
+      display: flex; flex-direction: column; gap: 5mm;
+    }
+    .duplex-page:last-child { page-break-after: auto; break-after: auto; }
+    .duplex-page-label {
+      font-size: 9px; font-weight: 700; color: #475569; text-align: left;
+      border-bottom: 1px dashed #cbd5e1; padding-bottom: 2px; margin-bottom: 2px;
+    }
+    .duplex-grid {
+      display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 5mm;
+    }
+    .duplex-grid.mirror-row { direction: rtl; }
+    .duplex-grid.mirror-row > * { direction: ltr; }
+    @media print {
+      .duplex-page-label { display: none !important; }
+    }
+
     .pair-row {
       display: flex; justify-content: center; align-items: center; gap: 6mm;
       page-break-inside: avoid; break-inside: avoid;
@@ -514,8 +533,9 @@
               <div class="form-group">
                 <label>Mode Cetak</label>
                 <select id="pdfMode" onchange="renderBatchSheet()">
-                  <option value="single">Cetak 1 Kartu (dari Tab Desain)</option>
-                  <option value="batch">Cetak Banyak Siswa (dari Centang)</option>
+                  <option value="single">Cetak 1 Kartu (Depan & Belakang)</option>
+                  <option value="batch">Cetak Banyak Siswa (Depan & Belakang)</option>
+                  <option value="duplex">Cetak Duplex Bolak-Balik (Depan / Belakang)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -629,7 +649,7 @@
   </div>
 
   <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz2OPTjnIJg_8h6RazPLwxn_izFPzQq3hAws2wRQfF-CYQNsi672tFFbmuY650Q3wPy/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz7LMpFyp444GqC3gnwalYjNZHNPJU-hpkfpyWvRAFL-ok_AQ0--C3xr2xliMCmsodz/exec';
     const RUNNING_TEXT_STORAGE_KEY = 'sman1_np_running_text';
     let cacheSiswa = [];
     let selectedRowIndex = null;
@@ -797,6 +817,17 @@
       return m2 ? m2[1] : '';
     }
 
+    const fotoCache = {};
+
+    function getBestFotoUrl(link) {
+      const cleanLink = String(link || '').trim();
+      if (!cleanLink) return '';
+      if (cleanLink.startsWith('data:image/')) return cleanLink;
+      const fid = extractDriveFileId(cleanLink);
+      if (fid) return `https://drive.google.com/thumbnail?id=${fid}&sz=w400`;
+      return cleanLink;
+    }
+
     // Jika tidak ada link foto di spreadsheet, otomatis kosong saja
     async function loadFotoDariDrive(link) {
       const fotoEl = document.getElementById('pvFoto');
@@ -807,20 +838,37 @@
         return;
       }
 
-      const fileId = extractDriveFileId(cleanLink);
-      if (fileId) {
-        const thumbUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
-        assets.currentFoto = thumbUrl;
-        setImgOrEmpty(fotoEl, thumbUrl);
-      }
+      const quickUrl = getBestFotoUrl(cleanLink);
+      assets.currentFoto = fotoCache[cleanLink] || quickUrl;
+      setImgOrEmpty(fotoEl, assets.currentFoto);
+
+      if (fotoCache[cleanLink]) return;
 
       try {
         const res = await callAPI('getFotoBase64', { linkOrId: cleanLink });
         if (res && res.dataUrl) {
-          assets.currentFoto = res.dataUrl;
-          setImgOrEmpty(fotoEl, res.dataUrl);
+          fotoCache[cleanLink] = res.dataUrl;
+          if (String(document.getElementById('kpFotoLink').value || '').trim() === cleanLink) {
+            assets.currentFoto = res.dataUrl;
+            setImgOrEmpty(fotoEl, res.dataUrl);
+          }
         }
       } catch (e) {}
+    }
+
+    async function hydrateFotosForItems(items) {
+      const links = [...new Set(items.map(d => String(d.rawLinkFoto || '').trim()).filter(l => l && !l.startsWith('data:image/') && !fotoCache[l]))];
+      if (!links.length) return;
+      await Promise.all(links.map(async (link) => {
+        try {
+          const res = await callAPI('getFotoBase64', { linkOrId: link });
+          if (res && res.dataUrl) fotoCache[link] = res.dataUrl;
+        } catch (e) {}
+      }));
+      items.forEach(d => {
+        const l = String(d.rawLinkFoto || '').trim();
+        if (l && fotoCache[l]) d.fotoDataUrl = fotoCache[l];
+      });
     }
 
     function isiFormDariSheets(index) {
@@ -841,8 +889,7 @@
       loadFotoDariDrive(s.linkFoto || '');
     }
 
-    // ===== BUILD PAIR KARTU (DEPAN + BELAKANG) DENGAN TANDA PEMBATAS =====
-    function buildCardPairHTML(data, idx) {
+    function buildFrontCardHTML(data) {
       const kop1 = escapeHtml(document.getElementById('kpKop1').value);
       const kop2 = escapeHtml(document.getElementById('kpKop2').value);
       const kop3 = escapeHtml(document.getElementById('kpKop3').value);
@@ -852,91 +899,102 @@
       const kepsek = escapeHtml(document.getElementById('kpKepsek').value || '_______________________');
       const nip = document.getElementById('kpNip').value;
       const nipText = nip ? `NIP. ${escapeHtml(nip)}` : 'NIP. -';
-
       const wmLogoSrc = assets.wmLogo || assets.logoSekolah;
       const fotoSrc = data.fotoDataUrl || '';
-      const barcodeId = `bc_batch_${idx}`;
-      const caption = [data.nisn, data.nama].filter(Boolean).join(' - ') || '-';
-
       const cropHtml = `
         <span class="crop-mark crop-tl"></span>
         <span class="crop-mark crop-tr"></span>
         <span class="crop-mark crop-bl"></span>
         <span class="crop-mark crop-br"></span>
       `;
-
       return `
-        <div class="pair-row">
-          <div class="card-cut-cell">
-            ${cropHtml}
-            <div class="kartu-pelajar batch-card-el">
-              ${wmLogoSrc ? `<img class="kp-watermark-logo" src="${wmLogoSrc}" alt="" />` : ''}
-              <div class="kp-watermark-text">${wmText}</div>
-              <div class="kp-header">
-                ${assets.logoProv ? `<img class="kp-logo" src="${assets.logoProv}" alt="" />` : '<div style="width:9.5mm;"></div>'}
-                <div class="kp-kop">
-                  <div class="k1">${kop1}</div>
-                  <div class="k2">${kop2}</div>
-                  <div class="k3">${kop3}</div>
-                  <div class="k4">${kop4}</div>
-                </div>
-                ${assets.logoSekolah ? `<img class="kp-logo" src="${assets.logoSekolah}" alt="" />` : '<div style="width:9.5mm;"></div>'}
+        <div class="card-cut-cell">
+          ${cropHtml}
+          <div class="kartu-pelajar batch-card-el">
+            ${wmLogoSrc ? `<img class="kp-watermark-logo" src="${wmLogoSrc}" alt="" crossorigin="anonymous" />` : ''}
+            <div class="kp-watermark-text">${wmText}</div>
+            <div class="kp-header">
+              ${assets.logoProv ? `<img class="kp-logo" src="${assets.logoProv}" alt="" crossorigin="anonymous" />` : '<div style="width:8mm;"></div>'}
+              <div class="kp-kop">
+                <div class="k1">${kop1}</div>
+                <div class="k2">${kop2}</div>
+                <div class="k3">${kop3}</div>
+                <div class="k4">${kop4}</div>
               </div>
-              <div class="kp-badge-bar">KARTU PELAJAR</div>
-              <div class="kp-body">
-                <div class="kp-foto-wrap">
-                  ${fotoSrc ? `<img class="kp-foto" src="${fotoSrc}" alt="" />` : ''}
-                </div>
-                <div class="kp-info">
-                  <table>
-                    <tr><td class="lbl">Nama</td><td class="sep">:</td><td class="val">${escapeHtml(data.nama || '-')}</td></tr>
-                    <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${escapeHtml(data.ttl || '-')}</td></tr>
-                    <tr><td class="lbl">NIS / NISN</td><td class="sep">:</td><td class="val">${escapeHtml(data.nis || '-')} / ${escapeHtml(data.nisn || '-')}</td></tr>
-                    <tr><td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${escapeHtml(data.kelas || '-')}</td></tr>
-                    <tr><td class="lbl">Alamat</td><td class="sep">:</td><td class="val">${escapeHtml(data.alamat || '-')}</td></tr>
-                  </table>
-                </div>
+              ${assets.logoSekolah ? `<img class="kp-logo" src="${assets.logoSekolah}" alt="" crossorigin="anonymous" />` : '<div style="width:8mm;"></div>'}
+            </div>
+            <div class="kp-badge-bar">KARTU PELAJAR</div>
+            <div class="kp-body">
+              <div class="kp-foto-wrap">
+                ${fotoSrc ? `<img class="kp-foto" src="${fotoSrc}" alt="" crossorigin="anonymous" onerror="this.style.display='none'" />` : ''}
               </div>
-              <div class="kp-footer">
-                <div class="kp-note">Kartu ini berlaku selama menjadi peserta didik aktif SMA Negeri 1 Nanga Pinoh.</div>
-                <div class="kp-ttd-box">
-                  <div>${terbit}</div>
-                  <div>Kepala Sekolah,</div>
-                  <div class="kp-ttd-img-wrap">
-                    ${assets.cap ? `<img class="kp-cap-img" src="${assets.cap}" alt="" />` : ''}
-                    ${assets.ttd ? `<img class="kp-ttd-img" src="${assets.ttd}" alt="" />` : ''}
-                  </div>
-                  <div class="kp-kepsek-name">${kepsek}</div>
-                  <div>${nipText}</div>
-                </div>
+              <div class="kp-info">
+                <table>
+                  <tr><td class="lbl">Nama</td><td class="sep">:</td><td class="val">${escapeHtml(data.nama || '-')}</td></tr>
+                  <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${escapeHtml(data.ttl || '-')}</td></tr>
+                  <tr><td class="lbl">NIS / NISN</td><td class="sep">:</td><td class="val">${escapeHtml(data.nis || '-')} / ${escapeHtml(data.nisn || '-')}</td></tr>
+                  <tr><td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${escapeHtml(data.kelas || '-')}</td></tr>
+                  <tr><td class="lbl">Alamat</td><td class="sep">:</td><td class="val">${escapeHtml(data.alamat || '-')}</td></tr>
+                </table>
               </div>
             </div>
-          </div>
-
-          <div class="card-cut-cell">
-            ${cropHtml}
-            <div class="kartu-pelajar batch-card-el">
-              ${wmLogoSrc ? `<img class="kp-watermark-logo" src="${wmLogoSrc}" alt="" />` : ''}
-              <div class="kp-back-header">
-                <div class="bh-title">KETENTUAN PENGGUNAAN KARTU</div>
-                <div class="bh-sub">${kop3}</div>
-              </div>
-              <div class="kp-back-body">
-                <ol class="kp-rules">
-                  <li>Kartu ini adalah identitas resmi siswa selama menempuh pendidikan di SMA NEGERI 1 NANGA PINOH.</li>
-                  <li>Wajib dibawa setiap hari selama mengikuti kegiatan belajar mengajar di sekolah.</li>
-                  <li>Dilarang menyalahgunakan atau meminjamkan kartu ini kepada pihak lain.</li>
-                  <li>Apabila menemukan kartu ini, harap mengembalikan ke alamat sekolah: Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672.</li>
-                </ol>
-                <div class="kp-barcode-box">
-                  <svg id="${barcodeId}"></svg>
-                  <div class="kp-barcode-caption">${escapeHtml(caption)}</div>
+            <div class="kp-footer">
+              <div class="kp-note">Kartu ini berlaku selama menjadi peserta didik aktif SMA Negeri 1 Nanga Pinoh.</div>
+              <div class="kp-ttd-box">
+                <div>${terbit}</div>
+                <div>Kepala Sekolah,</div>
+                <div class="kp-ttd-img-wrap">
+                  ${assets.cap ? `<img class="kp-cap-img" src="${assets.cap}" alt="" crossorigin="anonymous" />` : ''}
+                  ${assets.ttd ? `<img class="kp-ttd-img" src="${assets.ttd}" alt="" crossorigin="anonymous" />` : ''}
                 </div>
+                <div class="kp-kepsek-name">${kepsek}</div>
+                <div>${nipText}</div>
               </div>
             </div>
           </div>
         </div>
       `;
+    }
+
+    function buildBackCardHTML(data, barcodeId) {
+      const kop3 = escapeHtml(document.getElementById('kpKop3').value);
+      const wmLogoSrc = assets.wmLogo || assets.logoSekolah;
+      const caption = [data.nisn, data.nama].filter(Boolean).join(' - ') || '-';
+      const cropHtml = `
+        <span class="crop-mark crop-tl"></span>
+        <span class="crop-mark crop-tr"></span>
+        <span class="crop-mark crop-bl"></span>
+        <span class="crop-mark crop-br"></span>
+      `;
+      return `
+        <div class="card-cut-cell">
+          ${cropHtml}
+          <div class="kartu-pelajar batch-card-el">
+            ${wmLogoSrc ? `<img class="kp-watermark-logo" src="${wmLogoSrc}" alt="" crossorigin="anonymous" />` : ''}
+            <div class="kp-back-header">
+              <div class="bh-title">KETENTUAN PENGGUNAAN KARTU</div>
+              <div class="bh-sub">${kop3}</div>
+            </div>
+            <div class="kp-back-body">
+              <ol class="kp-rules">
+                <li>Kartu ini adalah identitas resmi siswa selama menempuh pendidikan di SMA NEGERI 1 NANGA PINOH.</li>
+                <li>Wajib dibawa setiap hari selama mengikuti kegiatan belajar mengajar di sekolah.</li>
+                <li>Dilarang menyalahgunakan atau meminjamkan kartu ini kepada pihak lain.</li>
+                <li>Apabila menemukan kartu ini, harap mengembalikan ke alamat sekolah: Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672.</li>
+              </ol>
+              <div class="kp-barcode-box">
+                <svg id="${barcodeId}"></svg>
+                <div class="kp-barcode-caption">${escapeHtml(caption)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ===== BUILD PAIR KARTU (DEPAN + BELAKANG) DENGAN TANDA PEMBATAS =====
+    function buildCardPairHTML(data, idx) {
+      return `<div class="pair-row">${buildFrontCardHTML(data)}${buildBackCardHTML(data, 'bc_batch_' + idx)}</div>`;
     }
 
     function renderBatchStudentList() {
@@ -947,7 +1005,7 @@
       }
       box.innerHTML = cacheSiswa.map((s, i) => `
         <label class="batch-item">
-          <input type="checkbox" class="batch-check" value="${i}" checked style="width:auto;" />
+          <input type="checkbox" class="batch-check" value="${i}" checked onchange="renderBatchSheet()" style="width:auto;" />
           <span><strong>${escapeHtml(s.nama)}</strong> — ${escapeHtml(s.kelas || '-')} (${escapeHtml(s.nisn || s.nis || '-')})</span>
         </label>
       `).join('');
@@ -958,7 +1016,7 @@
       renderBatchSheet();
     }
 
-    function renderBatchSheet() {
+    async function renderBatchSheet() {
       const mode = document.getElementById('pdfMode').value;
       const paper = document.getElementById('pdfPaper').value;
       const showCrop = document.getElementById('pdfCropMarks').checked;
@@ -968,6 +1026,7 @@
 
       let items = [];
       if (mode === 'single') {
+        const rawLink = document.getElementById('kpFotoLink').value || '';
         items = [{
           nama: document.getElementById('kpNama').value,
           ttl: document.getElementById('kpTtl').value,
@@ -975,16 +1034,18 @@
           nisn: document.getElementById('kpNisn').value,
           kelas: document.getElementById('kpKelas').value,
           alamat: document.getElementById('kpAlamat').value,
-          fotoDataUrl: assets.currentFoto || ''
+          rawLinkFoto: rawLink,
+          fotoDataUrl: fotoCache[rawLink.trim()] || assets.currentFoto || getBestFotoUrl(rawLink)
         }];
       } else {
         const checkedIdx = Array.from(document.querySelectorAll('.batch-check:checked')).map(cb => Number(cb.value));
         items = checkedIdx.map(i => {
           const s = cacheSiswa[i];
-          const fid = extractDriveFileId(s.linkFoto || '');
+          const rawLink = String(s.linkFoto || '').trim();
           return {
             ...s,
-            fotoDataUrl: fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w400` : ''
+            rawLinkFoto: rawLink,
+            fotoDataUrl: fotoCache[rawLink] || getBestFotoUrl(rawLink)
           };
         });
       }
@@ -994,14 +1055,39 @@
         return;
       }
 
-      container.innerHTML = items.map((d, idx) => buildCardPairHTML(d, idx)).join('');
+      await hydrateFotosForItems(items);
+
+      if (mode === 'duplex') {
+        const perPage = 4;
+        const pages = [];
+        for (let p = 0; p < items.length; p += perPage) {
+          const chunk = items.slice(p, p + perPage);
+          const pageNo = Math.floor(p / perPage) + 1;
+          const fronts = chunk.map(d => buildFrontCardHTML(d)).join('');
+          const backs = chunk.map((d, j) => buildBackCardHTML(d, `bc_dup_${p + j}`)).join('');
+          pages.push(`
+            <div class="duplex-page">
+              <div class="duplex-page-label">Lembar ${pageNo}A — HALAMAN DEPAN (Flip on Long Edge)</div>
+              <div class="duplex-grid">${fronts}</div>
+            </div>
+            <div class="duplex-page">
+              <div class="duplex-page-label">Lembar ${pageNo}B — HALAMAN BELAKANG (Mirror untuk Duplex)</div>
+              <div class="duplex-grid mirror-row">${backs}</div>
+            </div>
+          `);
+        }
+        container.innerHTML = pages.join('');
+      } else {
+        container.innerHTML = items.map((d, idx) => buildCardPairHTML(d, idx)).join('');
+      }
 
       const t = getCurrentThemeStyles();
       container.querySelectorAll('.batch-card-el').forEach(el => {
         applyThemeToElement(el, t.themeClass, t.customHeader, t.customAccent);
       });
       items.forEach((d, idx) => {
-        generateBarcode(document.getElementById(`bc_batch_${idx}`), d.nisn, d.nama);
+        const id = mode === 'duplex' ? `bc_dup_${idx}` : `bc_batch_${idx}`;
+        generateBarcode(document.getElementById(id), d.nisn, d.nama);
       });
     }
 
@@ -1011,8 +1097,8 @@
       switchTab('tabBatchPdf', document.querySelectorAll('.tab-btn')[1]);
     }
 
-    function downloadPDF() {
-      renderBatchSheet();
+    async function downloadPDF() {
+      await renderBatchSheet();
       const paper = document.getElementById('pdfPaper').value;
       const element = document.getElementById('printSheetContainer');
       const opt = {
@@ -1029,9 +1115,9 @@
       }
     }
 
-    function cetakLangsungBrowser() {
-      renderBatchSheet();
-      window.print();
+    async function cetakLangsungBrowser() {
+      await renderBatchSheet();
+      setTimeout(() => window.print(), 250);
     }
 
     async function simpanPerubahanSiswaKeSheets() {
