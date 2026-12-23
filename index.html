@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator Kartu Pelajar - SMA Negeri 1 Nanga Pinoh</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Library Barcode (JsBarcode) & Export PDF (html2pdf.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -35,56 +38,35 @@
     body { margin: 0; background: var(--bg-surface); color: var(--text-main); }
 
     #loginView {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1e293b 100%);
-      padding: 20px;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1e293b 100%); padding: 20px;
     }
     .login-card {
-      background: var(--card-bg);
-      width: 100%;
-      max-width: 400px;
-      padding: 36px 32px;
-      border-radius: 16px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      background: var(--card-bg); width: 100%; max-width: 400px; padding: 36px 32px;
+      border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
     }
     .login-badge {
-      display: inline-block;
-      background: #eff6ff;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      display: inline-block; background: #eff6ff; color: var(--primary);
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
     }
     .login-card h1 { font-size: 20px; margin: 0 0 6px; }
     .login-card p { font-size: 13px; color: var(--text-muted); margin: 0 0 24px; }
 
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
     input[type="text"], input[type="password"], input[type="url"], input[type="file"], select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13.5px;
-      color: var(--text-main);
-      background: #f8fafc;
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; color: var(--text-main); background: #f8fafc;
     }
-    input[type="color"] { width: 44px; height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 2px; cursor: pointer; background: #fff; }
+    input[type="color"] { width: 42px; height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 2px; cursor: pointer; background: #fff; }
     input:focus, select:focus, textarea:focus {
-      outline: none;
-      background: #ffffff;
-      border-color: var(--primary-hover);
+      outline: none; background: #ffffff; border-color: var(--primary-hover);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
     }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 16px; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -92,6 +74,8 @@
     .btn-success:hover { background: #047857; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
     .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
@@ -118,48 +102,52 @@
     }
     @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }
 
-    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
+    .container { max-width: 1240px; margin: 22px auto; padding: 0 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn { background: transparent; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; }
 
-    .panel { display: none; background: var(--card-bg); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
+    .panel { display: none; background: var(--card-bg); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
     .panel.active { display: block; }
-    .panel-title { font-size: 16px; font-weight: 700; margin: 0 0 16px; color: var(--primary); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .cetak-layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: start; }
-    @media (max-width: 900px) { .cetak-layout { grid-template-columns: 1fr; } }
+    .panel-title { font-size: 16px; font-weight: 700; margin: 0 0 14px; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .cetak-layout { display: grid; grid-template-columns: 1fr 1.05fr; gap: 22px; align-items: start; }
+    @media (max-width: 960px) { .cetak-layout { grid-template-columns: 1fr; } }
 
     .section-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-    .section-box h3 { font-size: 13px; margin: 0 0 10px; color: #1e293b; text-transform: uppercase; letter-spacing: 0.4px; }
+    .section-box h3 { font-size: 12.5px; margin: 0 0 10px; color: #1e293b; text-transform: uppercase; letter-spacing: 0.4px; }
 
-    .table-wrap { overflow-x: auto; margin-top: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: #f1f5f9; color: #334155; text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); font-weight: 600; }
-    td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { background: #f1f5f9; color: #334155; text-align: left; padding: 9px 10px; border-bottom: 2px solid var(--border); font-weight: 600; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     tr:hover td { background: #f8fafc; }
 
-    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
     .alert.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .alert.success { display: block; background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
 
+    /* ===== PREVIEW & TOOLBAR ===== */
     .preview-sticky {
-      position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px;
-      background: #e2e8f0; padding: 20px 16px; border-radius: 12px;
+      position: sticky; top: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: #e2e8f0; padding: 18px 14px; border-radius: 12px;
     }
     .color-toolbar {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
-      background: #fff; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; width: 100%; max-width: 428px;
+      background: #fff; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; width: 100%; max-width: 460px;
     }
     .swatch-btn {
-      width: 26px; height: 26px; border-radius: 999px; border: 2px solid #fff;
+      width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff;
       box-shadow: 0 0 0 1px #94a3b8; cursor: pointer;
     }
     .swatch-btn.active { box-shadow: 0 0 0 2px #0f172a; }
 
+    /* ===== DESAIN KARTU DEPAN & BELAKANG (CR80: 85.6mm x 54mm) ===== */
+    .cards-stack { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+
     .kartu-pelajar {
-      width: 428px; height: 270px; border-radius: 12px; background: var(--kp-body-bg);
-      box-shadow: 0 18px 35px -10px rgba(15, 23, 42, 0.35); border: 1px solid #cbd5e1;
+      width: 428px; height: 270px; border-radius: 10px; background: var(--kp-body-bg);
+      box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.3); border: 1px solid #cbd5e1;
       overflow: hidden; position: relative; display: flex; flex-direction: column; color: var(--kp-text);
     }
     .theme-navy { --kp-header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); --kp-accent: #d97706; }
@@ -184,12 +172,12 @@
     .kp-watermark-text { position: absolute; top: 58%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 18px; font-weight: 800; letter-spacing: 2px; color: #0f172a; opacity: 0.05; white-space: nowrap; pointer-events: none; z-index: 1; text-transform: uppercase; }
 
     .kp-body { flex: 1; display: flex; gap: 12px; padding: 6px 14px 4px; position: relative; z-index: 2; }
-    .kp-foto-wrap { width: 82px; flex-shrink: 0; }
-    .kp-foto { width: 82px; height: 108px; object-fit: cover; border-radius: 6px; border: 2px solid var(--kp-accent); background: #e2e8f0; }
+    .kp-foto-wrap { width: 82px; height: 108px; flex-shrink: 0; border-radius: 6px; border: 2px solid var(--kp-accent); background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .kp-foto { width: 100%; height: 100%; object-fit: cover; display: block; }
     .kp-info { flex: 1; font-size: 9px; line-height: 1.42; }
     .kp-info table { width: 100%; border-collapse: collapse; font-size: 9px; }
     .kp-info td { border: none; padding: 1.5px 2px; vertical-align: top; background: transparent !important; }
-    .kp-info td.lbl { width: 74px; font-weight: 600; color: #334155; }
+    .kp-info td.lbl { width: 68px; font-weight: 600; color: #334155; }
     .kp-info td.sep { width: 8px; }
     .kp-info td.val { font-weight: 700; color: #0f172a; }
 
@@ -201,11 +189,111 @@
     .kp-cap-img { position: absolute; left: 16px; top: -6px; width: 42px; height: 42px; object-fit: contain; opacity: 0.72; z-index: 1; }
     .kp-kepsek-name { font-weight: 700; text-decoration: underline; }
 
+    /* ===== HALAMAN BELAKANG KARTU ===== */
+    .kp-back-header {
+      background: var(--kp-header-bg); color: #ffffff; padding: 8px 14px;
+      text-align: center; border-bottom: 3px solid var(--kp-accent); position: relative; z-index: 2;
+    }
+    .kp-back-header .bh-title { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; color: #fef08a; }
+    .kp-back-header .bh-sub { font-size: 7.5px; opacity: 0.92; margin-top: 1px; }
+    .kp-back-body {
+      flex: 1; padding: 10px 16px 6px; position: relative; z-index: 2;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kp-rules {
+      margin: 0; padding-left: 16px; font-size: 8.6px; line-height: 1.48; color: #1e293b; font-weight: 500;
+    }
+    .kp-rules li { margin-bottom: 4px; }
+    .kp-barcode-box {
+      background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 6px;
+      padding: 5px 8px 4px; text-align: center; margin-top: 4px;
+    }
+    .kp-barcode-box svg { max-width: 100%; height: 40px; display: block; margin: 0 auto; }
+    .kp-barcode-caption { font-size: 7.5px; font-weight: 700; color: #0f172a; margin-top: 2px; letter-spacing: 0.3px; }
+
+    /* ===== TANDA PEMBATAS / CROP MARKS & SHEET CETAK ===== */
+    .print-sheet-wrapper {
+      background: #ffffff; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+      max-height: 460px; overflow: auto;
+    }
+    .print-sheet {
+      background: #ffffff; margin: 0 auto; padding: 8mm;
+      display: flex; flex-direction: column; gap: 6mm;
+      box-sizing: border-box;
+    }
+    .print-sheet.sheet-a4 { width: 210mm; min-height: 297mm; }
+    .print-sheet.sheet-f4 { width: 215mm; min-height: 330mm; }
+
+    .pair-row {
+      display: flex; justify-content: center; align-items: center; gap: 6mm;
+      page-break-inside: avoid; break-inside: avoid;
+    }
+    .card-cut-cell {
+      position: relative; padding: 3mm; display: inline-block;
+    }
+    /* Tanda Pembatas / Crop Marks */
+    .with-crop .card-cut-cell::before,
+    .with-crop .card-cut-cell::after {
+      content: ''; position: absolute; pointer-events: none;
+    }
+    .with-crop .card-cut-cell {
+      border: 0.35pt dashed #64748b;
+    }
+    .crop-mark {
+      position: absolute; width: 4mm; height: 4mm; pointer-events: none;
+    }
+    .crop-tl { top: 0; left: 0; border-top: 0.8pt solid #0f172a; border-left: 0.8pt solid #0f172a; }
+    .crop-tr { top: 0; right: 0; border-top: 0.8pt solid #0f172a; border-right: 0.8pt solid #0f172a; }
+    .crop-bl { bottom: 0; left: 0; border-bottom: 0.8pt solid #0f172a; border-left: 0.8pt solid #0f172a; }
+    .crop-br { bottom: 0; right: 0; border-bottom: 0.8pt solid #0f172a; border-right: 0.8pt solid #0f172a; }
+
+    /* Ukuran asli CR80 di dalam lembar cetak PDF/Print */
+    .print-sheet .kartu-pelajar {
+      width: 85.6mm; height: 54mm; border-radius: 3mm; box-shadow: none;
+      border: 0.4pt solid #cbd5e1;
+    }
+    .print-sheet .kp-header { padding: 1.8mm 3mm; border-bottom-width: 0.9mm; }
+    .print-sheet .kp-logo { width: 9.5mm; height: 9.5mm; padding: 0.5mm; }
+    .print-sheet .kp-kop .k1 { font-size: 4.8pt; }
+    .print-sheet .kp-kop .k2 { font-size: 5.2pt; }
+    .print-sheet .kp-kop .k3 { font-size: 7.5pt; }
+    .print-sheet .kp-kop .k4 { font-size: 4.3pt; }
+    .print-sheet .kp-badge-bar { font-size: 6.2pt; letter-spacing: 1.2pt; padding: 1.2mm 0 0.6mm; }
+    .print-sheet .kp-body { gap: 3mm; padding: 1.2mm 3.5mm 1mm; }
+    .print-sheet .kp-foto-wrap { width: 19mm; height: 24.5mm; border-width: 0.5mm; }
+    .print-sheet .kp-info, .print-sheet .kp-info table { font-size: 6pt; line-height: 1.32; }
+    .print-sheet .kp-info td { padding: 0.4mm 0.5mm; }
+    .print-sheet .kp-info td.lbl { width: 16mm; }
+    .print-sheet .kp-footer { padding: 0 3.5mm 2mm; font-size: 4.8pt; }
+    .print-sheet .kp-note { max-width: 44mm; }
+    .print-sheet .kp-ttd-box { min-width: 34mm; }
+    .print-sheet .kp-ttd-img-wrap { height: 7.5mm; }
+    .print-sheet .kp-ttd-img { max-height: 7.5mm; }
+    .print-sheet .kp-cap-img { width: 10mm; height: 10mm; left: 4mm; top: -1.5mm; }
+    .print-sheet .kp-watermark-logo { width: 32mm; height: 32mm; }
+    .print-sheet .kp-watermark-text { font-size: 11pt; }
+    .print-sheet .kp-back-header { padding: 2mm 3.5mm; border-bottom-width: 0.9mm; }
+    .print-sheet .kp-back-header .bh-title { font-size: 7pt; }
+    .print-sheet .kp-back-header .bh-sub { font-size: 4.8pt; }
+    .print-sheet .kp-back-body { padding: 2.5mm 4mm 2mm; }
+    .print-sheet .kp-rules { font-size: 5.5pt; line-height: 1.42; padding-left: 4mm; }
+    .print-sheet .kp-rules li { margin-bottom: 1mm; }
+    .print-sheet .kp-barcode-box { padding: 1.2mm 2mm 1mm; margin-top: 1mm; }
+    .print-sheet .kp-barcode-box svg { height: 9.5mm; }
+    .print-sheet .kp-barcode-caption { font-size: 5pt; }
+
+    .batch-list { max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; padding: 8px; }
+    .batch-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
+    .batch-item:last-child { border-bottom: none; }
+
     @media print {
       body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; top: 10mm; left: 10mm; transform: scale(1); }
-      .kartu-pelajar { width: 85.6mm !important; height: 54mm !important; box-shadow: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      #batchPdfArea, #batchPdfArea * { visibility: visible; }
+      #batchPdfArea {
+        position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0;
+        border: none !important; max-height: none !important; overflow: visible !important;
+      }
+      .print-sheet { padding: 6mm !important; margin: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
@@ -239,7 +327,7 @@
       <div class="running-text-label">INFO SEKOLAH</div>
       <div class="running-text-viewport">
         <div id="runningTextContent" class="running-text-track">
-          Selamat datang di Sistem Generator Kartu Pelajar SMA Negeri 1 Nanga Pinoh — Jl. Kota Baru Km. 1, Nanga Pinoh, Kab. Melawi, Pos: 79672.
+          Selamat datang di Sistem Generator Kartu Pelajar SMA Negeri 1 Nanga Pinoh — Jalan Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672.
         </div>
       </div>
     </div>
@@ -247,14 +335,16 @@
     <div class="container">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabCetak', this)">Cetak Kartu Pelajar</button>
+        <button class="tab-btn" onclick="switchTab('tabBatchPdf', this)">Cetak Banyak / Export PDF</button>
         <button class="tab-btn" onclick="switchTab('tabSiswa', this)">Data Siswa (Sheets)</button>
         <button class="tab-btn" onclick="switchTab('tabTambah', this)">Tambah Manual</button>
         <button class="tab-btn" onclick="switchTab('tabPengaturan', this)">Pengaturan & Running Text</button>
         <button class="tab-btn" onclick="switchTab('tabPassword', this)">Keamanan</button>
       </div>
 
+      <!-- TAB 1: CETAK & PREVIEW 1 KARTU (DEPAN + BELAKANG) -->
       <div id="tabCetak" class="panel active">
-        <h2 class="panel-title">Desain & Cetak Kartu Pelajar (CR80 Profesional)</h2>
+        <h2 class="panel-title">Desain & Cetak Kartu Pelajar (Halaman Depan & Belakang + Barcode)</h2>
         <div id="cetakAlert" class="alert"></div>
         <div class="cetak-layout">
           <div>
@@ -288,8 +378,8 @@
               <div class="grid-2">
                 <div class="form-group"><label>Upload Foto Manual</label><input type="file" id="kpFotoFile" accept="image/*" onchange="loadImageInput(this, 'foto')" /></div>
                 <div class="form-group">
-                  <label>Link Foto / Folder Google Drive</label>
-                  <input type="url" id="kpFotoLink" placeholder="https://drive.google.com/drive/u/0/folders/1FF_GGAu4Alurmh9qVVPXd9Gw4ctcw8D4" onchange="loadFotoDariDrive(this.value)" />
+                  <label>Link Foto Google Drive (Kosongkan jika tidak ada)</label>
+                  <input type="url" id="kpFotoLink" placeholder="Kosong = tampilan foto kosong" onchange="loadFotoDariDrive(this.value)" />
                 </div>
               </div>
               <button type="button" id="btnSyncSiswa" class="btn btn-secondary btn-sm" onclick="simpanPerubahanSiswaKeSheets()">
@@ -303,7 +393,7 @@
                 <div class="form-group"><label>Baris 1</label><input type="text" id="kpKop1" value="PEMERINTAH PROVINSI KALIMANTAN BARAT" oninput="renderKartu()" /></div>
                 <div class="form-group"><label>Baris 2</label><input type="text" id="kpKop2" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" oninput="renderKartu()" /></div>
                 <div class="form-group"><label>Baris 3</label><input type="text" id="kpKop3" value="SMA NEGERI 1 NANGA PINOH" oninput="renderKartu()" /></div>
-                <div class="form-group"><label>Baris 4</label><input type="text" id="kpKop4" value="Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Baris 4</label><input type="text" id="kpKop4" value="Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672" oninput="renderKartu()" /></div>
                 <div class="form-group"><label>Impor Logo Provinsi</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'logoProv')" /></div>
                 <div class="form-group"><label>Impor Logo Sekolah</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'logoSekolah')" /></div>
               </div>
@@ -323,6 +413,7 @@
             </div>
           </div>
 
+          <!-- PRATINJAU DEPAN + BELAKANG -->
           <div class="preview-sticky">
             <div style="font-size:12px; font-weight:700; color:#334155;">PRATINJAU KARTU PELAJAR (CR80: 85.6 × 54 mm)</div>
 
@@ -336,23 +427,25 @@
               <input type="color" id="customAccentColor" title="Warna Aksen Kustom" value="#d97706" onchange="applyCustomColors()" />
             </div>
 
-            <div id="printArea">
-              <div id="kartuPreview" class="kartu-pelajar theme-navy">
+            <div class="cards-stack">
+              <!-- DEPAN -->
+              <div style="font-size:11px; font-weight:700; color:#475569;">HALAMAN DEPAN</div>
+              <div id="kartuPreviewFront" class="kartu-pelajar theme-navy">
                 <img id="pvWmLogo" class="kp-watermark-logo" alt="" style="display:none;" />
                 <div id="pvWmText" class="kp-watermark-text">SMA NEGERI 1 NANGA PINOH</div>
                 <div class="kp-header">
-                  <img id="pvLogoProv" class="kp-logo" alt="Prov" />
+                  <img id="pvLogoProv" class="kp-logo" alt="" style="display:none;" />
                   <div class="kp-kop">
                     <div id="pvKop1" class="k1">PEMERINTAH PROVINSI KALIMANTAN BARAT</div>
                     <div id="pvKop2" class="k2">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
                     <div id="pvKop3" class="k3">SMA NEGERI 1 NANGA PINOH</div>
-                    <div id="pvKop4" class="k4">Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672</div>
+                    <div id="pvKop4" class="k4">Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672</div>
                   </div>
-                  <img id="pvLogoSekolah" class="kp-logo" alt="Sekolah" />
+                  <img id="pvLogoSekolah" class="kp-logo" alt="" style="display:none;" />
                 </div>
                 <div class="kp-badge-bar">KARTU PELAJAR</div>
                 <div class="kp-body">
-                  <div class="kp-foto-wrap"><img id="pvFoto" class="kp-foto" alt="Foto" /></div>
+                  <div class="kp-foto-wrap"><img id="pvFoto" class="kp-foto" alt="" style="display:none;" /></div>
                   <div class="kp-info">
                     <table>
                       <tr><td class="lbl">Nama</td><td class="sep">:</td><td class="val" id="pvNama">BUDI SANTOSO</td></tr>
@@ -377,13 +470,90 @@
                   </div>
                 </div>
               </div>
+
+              <!-- BELAKANG -->
+              <div style="font-size:11px; font-weight:700; color:#475569; margin-top:4px;">HALAMAN BELAKANG (KETENTUAN & BARCODE)</div>
+              <div id="kartuPreviewBack" class="kartu-pelajar theme-navy">
+                <img id="pvWmLogoBack" class="kp-watermark-logo" alt="" style="display:none;" />
+                <div class="kp-back-header">
+                  <div class="bh-title">KETENTUAN PENGGUNAAN KARTU</div>
+                  <div id="pvBackSekolah" class="bh-sub">SMA NEGERI 1 NANGA PINOH</div>
+                </div>
+                <div class="kp-back-body">
+                  <ol class="kp-rules">
+                    <li>Kartu ini adalah identitas resmi siswa selama menempuh pendidikan di SMA NEGERI 1 NANGA PINOH.</li>
+                    <li>Wajib dibawa setiap hari selama mengikuti kegiatan belajar mengajar di sekolah.</li>
+                    <li>Dilarang menyalahgunakan atau meminjamkan kartu ini kepada pihak lain.</li>
+                    <li>Apabila menemukan kartu ini, harap mengembalikan ke alamat sekolah: Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672.</li>
+                  </ol>
+                  <div class="kp-barcode-box">
+                    <svg id="pvBarcode"></svg>
+                    <div id="pvBarcodeCaption" class="kp-barcode-caption">0091234567 - BUDI SANTOSO</div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <button class="btn btn-success" onclick="window.print()" style="width:100%; max-width:428px;">Cetak Kartu Pelajar (CR80)</button>
+            <div style="display:flex; gap:8px; width:100%; max-width:428px; flex-wrap:wrap;">
+              <button class="btn btn-primary" style="flex:1;" onclick="bukaCetakSinglePDF()">PDF 1 Kartu (Depan & Belakang)</button>
+              <button class="btn btn-success" style="flex:1;" onclick="switchTab('tabBatchPdf', document.querySelectorAll('.tab-btn')[1])">Cetak Banyak / Batch</button>
+            </div>
           </div>
         </div>
       </div>
 
+      <!-- TAB 2: CETAK SATU / BANYAK SETIAP LEMBAR & EXPORT PDF -->
+      <div id="tabBatchPdf" class="panel">
+        <h2 class="panel-title">Cetak 1 Kartu atau Banyak Kartu per Lembar (Tanda Pembatas Kertas & Export PDF)</h2>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="section-box" style="margin-bottom:0;">
+            <h3>Opsi Lembar & Pembatas Kertas</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Mode Cetak</label>
+                <select id="pdfMode" onchange="renderBatchSheet()">
+                  <option value="single">Cetak 1 Kartu (dari Tab Desain)</option>
+                  <option value="batch">Cetak Banyak Siswa (dari Centang)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ukuran Kertas</label>
+                <select id="pdfPaper" onchange="renderBatchSheet()">
+                  <option value="a4">A4 (210 × 297 mm)</option>
+                  <option value="f4">F4 / Folio (215 × 330 mm)</option>
+                </select>
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; margin-top:4px;">
+              <input type="checkbox" id="pdfCropMarks" checked onchange="renderBatchSheet()" style="width:auto;" />
+              Tampilkan tanda pembatas potong (crop marks & garis putus-putus)
+            </label>
+          </div>
+
+          <div class="section-box" style="margin-bottom:0;">
+            <h3>Pilih Siswa (untuk Cetak Banyak)</h3>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePilihSemua(true)">Pilih Semua</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePilihSemua(false)">Hapus Centang</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="renderBatchSheet()">Perbarui Lembar</button>
+            </div>
+            <div id="batchStudentList" class="batch-list">
+              <div style="color:#64748b; font-size:12px;">Belum ada data siswa dari Google Sheets.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button type="button" class="btn btn-danger" onclick="downloadPDF()">Download PDF</button>
+          <button type="button" class="btn btn-success" onclick="cetakLangsungBrowser()">Cetak Langsung (Print)</button>
+        </div>
+
+        <div id="batchPdfArea" class="print-sheet-wrapper">
+          <div id="printSheetContainer" class="print-sheet sheet-a4 with-crop"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DATA SISWA -->
       <div id="tabSiswa" class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2 class="panel-title" style="margin:0;">Daftar Siswa (Google Sheets)</h2>
@@ -402,6 +572,7 @@
         </div>
       </div>
 
+      <!-- TAB 4: TAMBAH MANUAL -->
       <div id="tabTambah" class="panel">
         <h2 class="panel-title">Tambah Data Siswa Manual ke Google Sheets</h2>
         <div id="tambahAlert" class="alert"></div>
@@ -422,6 +593,7 @@
         </form>
       </div>
 
+      <!-- TAB 5: PENGATURAN -->
       <div id="tabPengaturan" class="panel">
         <h2 class="panel-title">Pengaturan Instansi & Running Text</h2>
         <div id="configAlert" class="alert"></div>
@@ -430,7 +602,7 @@
             <div class="form-group"><label>Provinsi</label><input type="text" id="cfgProvinsi" value="PEMERINTAH PROVINSI KALIMANTAN BARAT" /></div>
             <div class="form-group"><label>Dinas</label><input type="text" id="cfgDinas" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" /></div>
             <div class="form-group"><label>Nama Sekolah</label><input type="text" id="cfgSekolah" value="SMA NEGERI 1 NANGA PINOH" /></div>
-            <div class="form-group"><label>Alamat Sekolah</label><input type="text" id="cfgAlamat" value="Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672" /></div>
+            <div class="form-group"><label>Alamat Sekolah</label><input type="text" id="cfgAlamat" value="Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672" /></div>
             <div class="form-group"><label>Nama Kepala Sekolah</label><input type="text" id="cfgKepsek" /></div>
             <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="cfgNip" /></div>
             <div class="form-group"><label>Tempat Terbit</label><input type="text" id="cfgTempat" value="Nanga Pinoh" /></div>
@@ -441,6 +613,7 @@
         </form>
       </div>
 
+      <!-- TAB 6: KEAMANAN -->
       <div id="tabPassword" class="panel">
         <h2 class="panel-title">Ubah Password Admin</h2>
         <div id="passAlert" class="alert"></div>
@@ -454,11 +627,27 @@
   </div>
 
   <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz2OPTjnIJg_8h6RazPLwxn_izFPzQq3hAws2wRQfF-CYQNsi672tFFbmuY650Q3wPy/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz7LMpFyp444GqC3gnwalYjNZHNPJU-hpkfpyWvRAFL-ok_AQ0--C3xr2xliMCmsodz/exec';
     const RUNNING_TEXT_STORAGE_KEY = 'sman1_np_running_text';
     let cacheSiswa = [];
     let selectedRowIndex = null;
     let uploadedFotoBase64 = '';
+    const assets = { logoProv: '', logoSekolah: '', wmLogo: '', ttd: '', cap: '', currentFoto: '' };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function setImgOrEmpty(imgEl, src) {
+      if (!imgEl) return;
+      if (src && String(src).trim()) {
+        imgEl.src = src;
+        imgEl.style.display = 'block';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+      }
+    }
 
     function terapkanRunningText(customText, config = {}) {
       const el = document.getElementById('runningTextContent');
@@ -470,11 +659,27 @@
       el.textContent = (customText && customText.trim()) ? customText.trim() : fallback;
     }
 
+    function getCurrentThemeStyles() {
+      const themeClass = document.getElementById('kpTheme').value || 'theme-navy';
+      const front = document.getElementById('kartuPreviewFront');
+      return {
+        themeClass,
+        customHeader: front.style.getPropertyValue('--kp-header-bg') || '',
+        customAccent: front.style.getPropertyValue('--kp-accent') || ''
+      };
+    }
+
+    function applyThemeToElement(el, themeClass, customHeader = '', customAccent = '') {
+      el.className = 'kartu-pelajar ' + themeClass;
+      if (customHeader) el.style.setProperty('--kp-header-bg', customHeader);
+      else el.style.removeProperty('--kp-header-bg');
+      if (customAccent) el.style.setProperty('--kp-accent', customAccent);
+      else el.style.removeProperty('--kp-accent');
+    }
+
     function updateCardTheme(themeClass) {
-      const card = document.getElementById('kartuPreview');
-      card.style.removeProperty('--kp-header-bg');
-      card.style.removeProperty('--kp-accent');
-      card.className = 'kartu-pelajar ' + themeClass;
+      applyThemeToElement(document.getElementById('kartuPreviewFront'), themeClass);
+      applyThemeToElement(document.getElementById('kartuPreviewBack'), themeClass);
       document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
     }
 
@@ -487,29 +692,59 @@
     function applyCustomColors() {
       const h = document.getElementById('customHeaderColor').value;
       const a = document.getElementById('customAccentColor').value;
-      const card = document.getElementById('kartuPreview');
-      card.style.setProperty('--kp-header-bg', `linear-gradient(135deg, #0f172a 0%, ${h} 100%)`);
-      card.style.setProperty('--kp-accent', a);
+      const grad = `linear-gradient(135deg, #0f172a 0%, ${h} 100%)`;
+      const themeClass = document.getElementById('kpTheme').value || 'theme-navy';
+      applyThemeToElement(document.getElementById('kartuPreviewFront'), themeClass, grad, a);
+      applyThemeToElement(document.getElementById('kartuPreviewBack'), themeClass, grad, a);
       document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
     }
 
+    function generateBarcode(svgEl, nisn, nama) {
+      if (!svgEl || typeof JsBarcode === 'undefined') return;
+      const cleanNisn = String(nisn || '').trim();
+      const cleanNama = String(nama || '').trim();
+      const barcodeValue = cleanNisn || cleanNama || '0000000000';
+      try {
+        JsBarcode(svgEl, barcodeValue, {
+          format: 'CODE128',
+          lineColor: '#0f172a',
+          width: 1.6,
+          height: 36,
+          displayValue: false,
+          margin: 2
+        });
+      } catch (e) {}
+    }
+
     function renderKartu() {
+      const nama = document.getElementById('kpNama').value || '';
+      const ttl = document.getElementById('kpTtl').value || '';
+      const nis = document.getElementById('kpNis').value || '';
+      const nisn = document.getElementById('kpNisn').value || '';
+      const kelas = document.getElementById('kpKelas').value || '';
+      const alamat = document.getElementById('kpAlamat').value || '';
+      const sekolah = document.getElementById('kpKop3').value || 'SMA NEGERI 1 NANGA PINOH';
+
       document.getElementById('pvKop1').textContent = document.getElementById('kpKop1').value;
       document.getElementById('pvKop2').textContent = document.getElementById('kpKop2').value;
-      document.getElementById('pvKop3').textContent = document.getElementById('kpKop3').value;
+      document.getElementById('pvKop3').textContent = sekolah;
       document.getElementById('pvKop4').textContent = document.getElementById('kpKop4').value;
+      document.getElementById('pvBackSekolah').textContent = sekolah;
       document.getElementById('pvWmText').textContent = document.getElementById('kpWmText').value;
 
-      document.getElementById('pvNama').textContent = document.getElementById('kpNama').value || '-';
-      document.getElementById('pvTtl').textContent = document.getElementById('kpTtl').value || '-';
-      document.getElementById('pvNisNisn').textContent = `${document.getElementById('kpNis').value || '-'} / ${document.getElementById('kpNisn').value || '-'}`;
-      document.getElementById('pvKelas').textContent = document.getElementById('kpKelas').value || '-';
-      document.getElementById('pvAlamat').textContent = document.getElementById('kpAlamat').value || '-';
+      document.getElementById('pvNama').textContent = nama || '-';
+      document.getElementById('pvTtl').textContent = ttl || '-';
+      document.getElementById('pvNisNisn').textContent = `${nis || '-'} / ${nisn || '-'}`;
+      document.getElementById('pvKelas').textContent = kelas || '-';
+      document.getElementById('pvAlamat').textContent = alamat || '-';
 
       document.getElementById('pvTerbit').textContent = document.getElementById('kpTerbit').value || 'Nanga Pinoh';
       document.getElementById('pvKepsek').textContent = document.getElementById('kpKepsek').value || '_______________________';
       const nip = document.getElementById('kpNip').value;
       document.getElementById('pvNip').textContent = nip ? `NIP. ${nip}` : 'NIP. -';
+
+      generateBarcode(document.getElementById('pvBarcode'), nisn, nama);
+      document.getElementById('pvBarcodeCaption').textContent = [nisn, nama].filter(Boolean).join(' - ') || '-';
     }
 
     function loadImageInput(input, target) {
@@ -520,20 +755,34 @@
         const url = e.target.result;
         if (target === 'foto') {
           uploadedFotoBase64 = url;
-          document.getElementById('pvFoto').src = url;
+          assets.currentFoto = url;
+          setImgOrEmpty(document.getElementById('pvFoto'), url);
         }
-        if (target === 'logoProv') document.getElementById('pvLogoProv').src = url;
+        if (target === 'logoProv') {
+          assets.logoProv = url;
+          setImgOrEmpty(document.getElementById('pvLogoProv'), url);
+        }
         if (target === 'logoSekolah') {
-          document.getElementById('pvLogoSekolah').src = url;
-          const wm = document.getElementById('pvWmLogo');
-          if (!wm.dataset.custom) { wm.src = url; wm.style.display = 'block'; }
+          assets.logoSekolah = url;
+          setImgOrEmpty(document.getElementById('pvLogoSekolah'), url);
+          if (!assets.wmLogo) {
+            setImgOrEmpty(document.getElementById('pvWmLogo'), url);
+            setImgOrEmpty(document.getElementById('pvWmLogoBack'), url);
+          }
         }
         if (target === 'wmLogo') {
-          const wm = document.getElementById('pvWmLogo');
-          wm.src = url; wm.style.display = 'block'; wm.dataset.custom = '1';
+          assets.wmLogo = url;
+          setImgOrEmpty(document.getElementById('pvWmLogo'), url);
+          setImgOrEmpty(document.getElementById('pvWmLogoBack'), url);
         }
-        if (target === 'ttd') { const el = document.getElementById('pvTtd'); el.src = url; el.style.display = 'block'; }
-        if (target === 'cap') { const el = document.getElementById('pvCap'); el.src = url; el.style.display = 'block'; }
+        if (target === 'ttd') {
+          assets.ttd = url;
+          setImgOrEmpty(document.getElementById('pvTtd'), url);
+        }
+        if (target === 'cap') {
+          assets.cap = url;
+          setImgOrEmpty(document.getElementById('pvCap'), url);
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -546,24 +795,28 @@
       return m2 ? m2[1] : '';
     }
 
-    async function loadFotoDariDrive(link, meta = {}) {
+    // Jika tidak ada link foto di spreadsheet, otomatis kosong saja
+    async function loadFotoDariDrive(link) {
       const fotoEl = document.getElementById('pvFoto');
-      const fileId = extractDriveFileId(link);
-      if (fileId) fotoEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
-      if (!link && !meta.nis && !meta.nisn && !meta.nama) return;
+      const cleanLink = String(link || '').trim();
+      if (!cleanLink) {
+        assets.currentFoto = '';
+        setImgOrEmpty(fotoEl, '');
+        return;
+      }
+
+      const fileId = extractDriveFileId(cleanLink);
+      if (fileId) {
+        const thumbUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+        assets.currentFoto = thumbUrl;
+        setImgOrEmpty(fotoEl, thumbUrl);
+      }
 
       try {
-        const res = await callAPI('getFotoBase64', {
-          linkOrId: link || '',
-          nama: meta.nama || document.getElementById('kpNama').value,
-          nis: meta.nis || document.getElementById('kpNis').value,
-          nisn: meta.nisn || document.getElementById('kpNisn').value
-        });
+        const res = await callAPI('getFotoBase64', { linkOrId: cleanLink });
         if (res && res.dataUrl) {
-          fotoEl.src = res.dataUrl;
-          if (res.fileId && !fileId) {
-            document.getElementById('kpFotoLink').value = `https://drive.google.com/file/d/${res.fileId}/view?usp=sharing`;
-          }
+          assets.currentFoto = res.dataUrl;
+          setImgOrEmpty(fotoEl, res.dataUrl);
         }
       } catch (e) {}
     }
@@ -582,7 +835,201 @@
       document.getElementById('kpAlamat').value = s.alamat || '';
       document.getElementById('kpFotoLink').value = s.linkFoto || '';
       renderKartu();
-      loadFotoDariDrive(s.linkFoto, s);
+      // Sesuai spreadsheet: jika linkFoto kosong, foto otomatis kosong
+      loadFotoDariDrive(s.linkFoto || '');
+    }
+
+    // ===== BUILD PAIR KARTU (DEPAN + BELAKANG) DENGAN TANDA PEMBATAS =====
+    function buildCardPairHTML(data, idx) {
+      const kop1 = escapeHtml(document.getElementById('kpKop1').value);
+      const kop2 = escapeHtml(document.getElementById('kpKop2').value);
+      const kop3 = escapeHtml(document.getElementById('kpKop3').value);
+      const kop4 = escapeHtml(document.getElementById('kpKop4').value);
+      const wmText = escapeHtml(document.getElementById('kpWmText').value);
+      const terbit = escapeHtml(document.getElementById('kpTerbit').value || 'Nanga Pinoh');
+      const kepsek = escapeHtml(document.getElementById('kpKepsek').value || '_______________________');
+      const nip = document.getElementById('kpNip').value;
+      const nipText = nip ? `NIP. ${escapeHtml(nip)}` : 'NIP. -';
+
+      const wmLogoSrc = assets.wmLogo || assets.logoSekolah;
+      const fotoSrc = data.fotoDataUrl || '';
+      const barcodeId = `bc_batch_${idx}`;
+      const caption = [data.nisn, data.nama].filter(Boolean).join(' - ') || '-';
+
+      const cropHtml = `
+        <span class="crop-mark crop-tl"></span>
+        <span class="crop-mark crop-tr"></span>
+        <span class="crop-mark crop-bl"></span>
+        <span class="crop-mark crop-br"></span>
+      `;
+
+      return `
+        <div class="pair-row">
+          <div class="card-cut-cell">
+            ${cropHtml}
+            <div class="kartu-pelajar batch-card-el">
+              ${wmLogoSrc ? `<img class="kp-watermark-logo" src="${wmLogoSrc}" alt="" />` : ''}
+              <div class="kp-watermark-text">${wmText}</div>
+              <div class="kp-header">
+                ${assets.logoProv ? `<img class="kp-logo" src="${assets.logoProv}" alt="" />` : '<div style="width:9.5mm;"></div>'}
+                <div class="kp-kop">
+                  <div class="k1">${kop1}</div>
+                  <div class="k2">${kop2}</div>
+                  <div class="k3">${kop3}</div>
+                  <div class="k4">${kop4}</div>
+                </div>
+                ${assets.logoSekolah ? `<img class="kp-logo" src="${assets.logoSekolah}" alt="" />` : '<div style="width:9.5mm;"></div>'}
+              </div>
+              <div class="kp-badge-bar">KARTU PELAJAR</div>
+              <div class="kp-body">
+                <div class="kp-foto-wrap">
+                  ${fotoSrc ? `<img class="kp-foto" src="${fotoSrc}" alt="" />` : ''}
+                </div>
+                <div class="kp-info">
+                  <table>
+                    <tr><td class="lbl">Nama</td><td class="sep">:</td><td class="val">${escapeHtml(data.nama || '-')}</td></tr>
+                    <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${escapeHtml(data.ttl || '-')}</td></tr>
+                    <tr><td class="lbl">NIS / NISN</td><td class="sep">:</td><td class="val">${escapeHtml(data.nis || '-')} / ${escapeHtml(data.nisn || '-')}</td></tr>
+                    <tr><td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${escapeHtml(data.kelas || '-')}</td></tr>
+                    <tr><td class="lbl">Alamat</td><td class="sep">:</td><td class="val">${escapeHtml(data.alamat || '-')}</td></tr>
+                  </table>
+                </div>
+              </div>
+              <div class="kp-footer">
+                <div class="kp-note">Kartu ini berlaku selama menjadi peserta didik aktif SMA Negeri 1 Nanga Pinoh.</div>
+                <div class="kp-ttd-box">
+                  <div>${terbit}</div>
+                  <div>Kepala Sekolah,</div>
+                  <div class="kp-ttd-img-wrap">
+                    ${assets.cap ? `<img class="kp-cap-img" src="${assets.cap}" alt="" />` : ''}
+                    ${assets.ttd ? `<img class="kp-ttd-img" src="${assets.ttd}" alt="" />` : ''}
+                  </div>
+                  <div class="kp-kepsek-name">${kepsek}</div>
+                  <div>${nipText}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-cut-cell">
+            ${cropHtml}
+            <div class="kartu-pelajar batch-card-el">
+              ${wmLogoSrc ? `<img class="kp-watermark-logo" src="${wmLogoSrc}" alt="" />` : ''}
+              <div class="kp-back-header">
+                <div class="bh-title">KETENTUAN PENGGUNAAN KARTU</div>
+                <div class="bh-sub">${kop3}</div>
+              </div>
+              <div class="kp-back-body">
+                <ol class="kp-rules">
+                  <li>Kartu ini adalah identitas resmi siswa selama menempuh pendidikan di SMA NEGERI 1 NANGA PINOH.</li>
+                  <li>Wajib dibawa setiap hari selama mengikuti kegiatan belajar mengajar di sekolah.</li>
+                  <li>Dilarang menyalahgunakan atau meminjamkan kartu ini kepada pihak lain.</li>
+                  <li>Apabila menemukan kartu ini, harap mengembalikan ke alamat sekolah: Jalan Kota Baru km. 1 Nanga Pinoh,Kab.Melawi, Pos:79672.</li>
+                </ol>
+                <div class="kp-barcode-box">
+                  <svg id="${barcodeId}"></svg>
+                  <div class="kp-barcode-caption">${escapeHtml(caption)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBatchStudentList() {
+      const box = document.getElementById('batchStudentList');
+      if (!cacheSiswa.length) {
+        box.innerHTML = '<div style="color:#64748b; font-size:12px;">Belum ada data siswa dari Google Sheets.</div>';
+        return;
+      }
+      box.innerHTML = cacheSiswa.map((s, i) => `
+        <label class="batch-item">
+          <input type="checkbox" class="batch-check" value="${i}" checked style="width:auto;" />
+          <span><strong>${escapeHtml(s.nama)}</strong> — ${escapeHtml(s.kelas || '-')} (${escapeHtml(s.nisn || s.nis || '-')})</span>
+        </label>
+      `).join('');
+    }
+
+    function togglePilihSemua(checked) {
+      document.querySelectorAll('.batch-check').forEach(cb => cb.checked = checked);
+      renderBatchSheet();
+    }
+
+    function renderBatchSheet() {
+      const mode = document.getElementById('pdfMode').value;
+      const paper = document.getElementById('pdfPaper').value;
+      const showCrop = document.getElementById('pdfCropMarks').checked;
+      const container = document.getElementById('printSheetContainer');
+
+      container.className = `print-sheet sheet-${paper}` + (showCrop ? ' with-crop' : '');
+
+      let items = [];
+      if (mode === 'single') {
+        items = [{
+          nama: document.getElementById('kpNama').value,
+          ttl: document.getElementById('kpTtl').value,
+          nis: document.getElementById('kpNis').value,
+          nisn: document.getElementById('kpNisn').value,
+          kelas: document.getElementById('kpKelas').value,
+          alamat: document.getElementById('kpAlamat').value,
+          fotoDataUrl: assets.currentFoto || ''
+        }];
+      } else {
+        const checkedIdx = Array.from(document.querySelectorAll('.batch-check:checked')).map(cb => Number(cb.value));
+        items = checkedIdx.map(i => {
+          const s = cacheSiswa[i];
+          const fid = extractDriveFileId(s.linkFoto || '');
+          return {
+            ...s,
+            fotoDataUrl: fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w400` : ''
+          };
+        });
+      }
+
+      if (!items.length) {
+        container.innerHTML = '<div style="text-align:center; color:#64748b; padding:30px;">Pilih minimal 1 siswa untuk mencetak kartu.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map((d, idx) => buildCardPairHTML(d, idx)).join('');
+
+      const t = getCurrentThemeStyles();
+      container.querySelectorAll('.batch-card-el').forEach(el => {
+        applyThemeToElement(el, t.themeClass, t.customHeader, t.customAccent);
+      });
+      items.forEach((d, idx) => {
+        generateBarcode(document.getElementById(`bc_batch_${idx}`), d.nisn, d.nama);
+      });
+    }
+
+    function bukaCetakSinglePDF() {
+      document.getElementById('pdfMode').value = 'single';
+      renderBatchSheet();
+      switchTab('tabBatchPdf', document.querySelectorAll('.tab-btn')[1]);
+    }
+
+    function downloadPDF() {
+      renderBatchSheet();
+      const paper = document.getElementById('pdfPaper').value;
+      const element = document.getElementById('printSheetContainer');
+      const opt = {
+        margin: 0,
+        filename: `Kartu_Pelajar_SMAN1_Nanga_Pinoh_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: paper === 'f4' ? [215, 330] : 'a4', orientation: 'portrait' }
+      };
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+
+    function cetakLangsungBrowser() {
+      renderBatchSheet();
+      window.print();
     }
 
     async function simpanPerubahanSiswaKeSheets() {
@@ -616,7 +1063,7 @@
 
     function pilihUntukCetak(index) {
       isiFormDariSheets(index);
-      switchTab('tabCetak', document.querySelector('.tab-btn'));
+      switchTab('tabCetak', document.querySelectorAll('.tab-btn')[0]);
     }
 
     async function callAPI(action, payload = {}) {
@@ -639,6 +1086,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       if (btn) btn.classList.add('active');
+      if (tabId === 'tabBatchPdf') renderBatchSheet();
     }
 
     const savedRunningText = localStorage.getItem(RUNNING_TEXT_STORAGE_KEY) || '';
@@ -682,7 +1130,9 @@
         if (res.status === 'sukses') {
           cacheSiswa = res.data || [];
           sel.innerHTML = '<option value="">-- Mode Input Manual / Pilih Siswa --</option>' +
-            cacheSiswa.map((s, i) => `<option value="${i}">${s.nama} (${s.kelas || '-'} • ${s.nis || s.nisn})</option>`).join('');
+            cacheSiswa.map((s, i) => `<option value="${i}">${escapeHtml(s.nama)} (${escapeHtml(s.kelas || '-')} • ${escapeHtml(s.nis || s.nisn)})</option>`).join('');
+
+          renderBatchStudentList();
 
           if (!cacheSiswa.length) {
             tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada data siswa.</td></tr>';
@@ -691,12 +1141,12 @@
           tbody.innerHTML = cacheSiswa.map((s, i) => `
             <tr>
               <td>${i + 1}</td>
-              <td><strong>${s.nama}</strong></td>
-              <td>${s.nis}</td>
-              <td>${s.nisn}</td>
-              <td>${s.kelas || '-'}</td>
-              <td>${s.ttl}</td>
-              <td>${s.alamat}</td>
+              <td><strong>${escapeHtml(s.nama)}</strong></td>
+              <td>${escapeHtml(s.nis)}</td>
+              <td>${escapeHtml(s.nisn)}</td>
+              <td>${escapeHtml(s.kelas || '-')}</td>
+              <td>${escapeHtml(s.ttl)}</td>
+              <td>${escapeHtml(s.alamat)}</td>
               <td><button class="btn btn-primary btn-sm" onclick="pilihUntukCetak(${i})">Cetak</button></td>
             </tr>
           `).join('');
@@ -772,14 +1222,15 @@
           if (c.theme) { document.getElementById('kpTheme').value = c.theme; updateCardTheme(c.theme); }
 
           if (c.images) {
-            if (c.images.logoDinas) document.getElementById('pvLogoProv').src = c.images.logoDinas;
+            if (c.images.logoDinas) { assets.logoProv = c.images.logoDinas; setImgOrEmpty(document.getElementById('pvLogoProv'), assets.logoProv); }
             if (c.images.logoSekolah) {
-              document.getElementById('pvLogoSekolah').src = c.images.logoSekolah;
-              const wm = document.getElementById('pvWmLogo');
-              wm.src = c.images.logoSekolah; wm.style.display = 'block';
+              assets.logoSekolah = c.images.logoSekolah;
+              setImgOrEmpty(document.getElementById('pvLogoSekolah'), assets.logoSekolah);
+              setImgOrEmpty(document.getElementById('pvWmLogo'), assets.logoSekolah);
+              setImgOrEmpty(document.getElementById('pvWmLogoBack'), assets.logoSekolah);
             }
-            if (c.images.ttd) { const ttd = document.getElementById('pvTtd'); ttd.src = c.images.ttd; ttd.style.display = 'block'; }
-            if (c.images.cap) { const cap = document.getElementById('pvCap'); cap.src = c.images.cap; cap.style.display = 'block'; }
+            if (c.images.ttd) { assets.ttd = c.images.ttd; setImgOrEmpty(document.getElementById('pvTtd'), assets.ttd); }
+            if (c.images.cap) { assets.cap = c.images.cap; setImgOrEmpty(document.getElementById('pvCap'), assets.cap); }
           }
 
           renderKartu();
