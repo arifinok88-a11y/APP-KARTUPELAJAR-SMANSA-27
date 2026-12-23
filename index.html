@@ -20,13 +20,11 @@
       --radius: 10px;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
 
-      /* Running text hijau muda */
       --ticker-bg: linear-gradient(90deg, #dcfce7 0%, #bbf7d0 50%, #dcfce7 100%);
       --ticker-border: #86efac;
       --ticker-text: #14532d;
       --ticker-badge: #16a34a;
 
-      /* Tema Kartu Default: Navy Royal Gold */
       --kp-header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       --kp-accent: #d97706;
       --kp-body-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
@@ -36,7 +34,6 @@
     * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body { margin: 0; background: var(--bg-surface); color: var(--text-main); }
 
-    /* ===== HALAMAN LOGIN ===== */
     #loginView {
       min-height: 100vh;
       display: flex;
@@ -66,22 +63,9 @@
     .login-card h1 { font-size: 20px; margin: 0 0 6px; }
     .login-card p { font-size: 13px; color: var(--text-muted); margin: 0 0 24px; }
 
-    /* ===== FORM & INPUT ===== */
     .form-group { margin-bottom: 14px; }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-    input[type="text"],
-    input[type="password"],
-    input[type="url"],
-    input[type="file"],
-    input[type="date"],
-    select,
-    textarea {
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="url"], input[type="file"], select, textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
@@ -89,8 +73,8 @@
       font-size: 13.5px;
       color: var(--text-main);
       background: #f8fafc;
-      transition: all 0.2s;
     }
+    input[type="color"] { width: 44px; height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 2px; cursor: pointer; background: #fff; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       background: #ffffff;
@@ -98,19 +82,9 @@
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
     }
 
-    /* ===== BUTTONS ===== */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 16px; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -121,354 +95,121 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    /* ===== DASHBOARD ===== */
     #appView { display: none; min-height: 100vh; }
     .navbar {
-      background: var(--bg-dark);
-      color: #ffffff;
-      padding: 14px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: var(--bg-dark); color: #ffffff; padding: 14px 28px;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .navbar-title { font-weight: 700; font-size: 15px; }
     .navbar-sub { font-size: 12px; color: #94a3b8; }
 
-    /* ===== RUNNING TEXT HIJAU MUDA ===== */
     .running-text-bar {
-      background: var(--ticker-bg);
-      border-top: 1px solid var(--ticker-border);
-      border-bottom: 1px solid var(--ticker-border);
-      color: var(--ticker-text);
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      height: 36px;
+      background: var(--ticker-bg); border-top: 1px solid var(--ticker-border); border-bottom: 1px solid var(--ticker-border);
+      color: var(--ticker-text); display: flex; align-items: center; overflow: hidden; height: 36px;
     }
     .running-text-label {
-      flex-shrink: 0;
-      background: var(--ticker-badge);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 0 14px;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      z-index: 2;
+      flex-shrink: 0; background: var(--ticker-badge); color: #ffffff; font-size: 11px; font-weight: 700;
+      padding: 0 14px; height: 100%; display: flex; align-items: center;
     }
-    .running-text-viewport {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-      height: 100%;
-      display: flex;
-      align-items: center;
-    }
+    .running-text-viewport { position: relative; flex: 1; overflow: hidden; height: 100%; display: flex; align-items: center; }
     .running-text-track {
-      display: inline-block;
-      white-space: nowrap;
-      font-size: 13px;
-      font-weight: 600;
-      padding-left: 100%;
-      animation: marqueeScroll 22s linear infinite;
+      display: inline-block; white-space: nowrap; font-size: 13px; font-weight: 600;
+      padding-left: 100%; animation: marqueeScroll 22s linear infinite;
     }
-    .running-text-viewport:hover .running-text-track { animation-play-state: paused; }
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-100%); }
-    }
+    @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }
 
     .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: transparent;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 13.5px;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn { background: transparent; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; }
 
-    .panel {
-      display: none;
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow);
-      border: 1px solid #e2e8f0;
-    }
+    .panel { display: none; background: var(--card-bg); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
     .panel.active { display: block; }
     .panel-title { font-size: 16px; font-weight: 700; margin: 0 0 16px; color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .cetak-layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: start; }
     @media (max-width: 900px) { .cetak-layout { grid-template-columns: 1fr; } }
 
-    .section-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .section-box h3 {
-      font-size: 13px;
-      margin: 0 0 10px;
-      color: #1e293b;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
+    .section-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .section-box h3 { font-size: 13px; margin: 0 0 10px; color: #1e293b; text-transform: uppercase; letter-spacing: 0.4px; }
 
-    /* ===== TABLE ===== */
     .table-wrap { overflow-x: auto; margin-top: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
-      background: #f1f5f9;
-      color: #334155;
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 2px solid var(--border);
-      font-weight: 600;
-    }
+    th { background: #f1f5f9; color: #334155; text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); font-weight: 600; }
     td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     tr:hover td { background: #f8fafc; }
 
-    /* ===== ALERT ===== */
-    .alert {
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      display: none;
-    }
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
     .alert.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .alert.success { display: block; background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
 
-    /* ===== PREVIEW KARTU PELAJAR (CR80: 85.6mm x 54mm) ===== */
     .preview-sticky {
-      position: sticky;
-      top: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      background: #e2e8f0;
-      padding: 24px 16px;
-      border-radius: 12px;
+      position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: #e2e8f0; padding: 20px 16px; border-radius: 12px;
     }
+    .color-toolbar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
+      background: #fff; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; width: 100%; max-width: 428px;
+    }
+    .swatch-btn {
+      width: 26px; height: 26px; border-radius: 999px; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #94a3b8; cursor: pointer;
+    }
+    .swatch-btn.active { box-shadow: 0 0 0 2px #0f172a; }
 
     .kartu-pelajar {
-      width: 428px;   /* skala 5x dari 85.6mm */
-      height: 270px;  /* skala 5x dari 54mm */
-      border-radius: 12px;
-      background: var(--kp-body-bg);
-      box-shadow: 0 18px 35px -10px rgba(15, 23, 42, 0.35);
-      border: 1px solid #cbd5e1;
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      color: var(--kp-text);
+      width: 428px; height: 270px; border-radius: 12px; background: var(--kp-body-bg);
+      box-shadow: 0 18px 35px -10px rgba(15, 23, 42, 0.35); border: 1px solid #cbd5e1;
+      overflow: hidden; position: relative; display: flex; flex-direction: column; color: var(--kp-text);
     }
-
-    /* Tema Warna Kartu */
-    .theme-navy {
-      --kp-header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      --kp-accent: #d97706;
-    }
-    .theme-emerald {
-      --kp-header-bg: linear-gradient(135deg, #064e3b 0%, #059669 100%);
-      --kp-accent: #ca8a04;
-    }
-    .theme-slate {
-      --kp-header-bg: linear-gradient(135deg, #0f172a 0%, #334155 100%);
-      --kp-accent: #0ea5e9;
-    }
-    .theme-burgundy {
-      --kp-header-bg: linear-gradient(135deg, #4c0519 0%, #881337 100%);
-      --kp-accent: #eab308;
-    }
+    .theme-navy { --kp-header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); --kp-accent: #d97706; }
+    .theme-emerald { --kp-header-bg: linear-gradient(135deg, #064e3b 0%, #059669 100%); --kp-accent: #ca8a04; }
+    .theme-slate { --kp-header-bg: linear-gradient(135deg, #0f172a 0%, #334155 100%); --kp-accent: #0ea5e9; }
+    .theme-burgundy { --kp-header-bg: linear-gradient(135deg, #4c0519 0%, #881337 100%); --kp-accent: #eab308; }
 
     .kp-header {
-      background: var(--kp-header-bg);
-      color: #ffffff;
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 3px solid var(--kp-accent);
-      position: relative;
-      z-index: 2;
+      background: var(--kp-header-bg); color: #ffffff; padding: 7px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 3px solid var(--kp-accent); position: relative; z-index: 2;
     }
-    .kp-logo {
-      width: 38px;
-      height: 38px;
-      object-fit: contain;
-      background: rgba(255,255,255,0.12);
-      border-radius: 6px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-    .kp-kop {
-      text-align: center;
-      flex: 1;
-      line-height: 1.18;
-    }
-    .kp-kop .k1 { font-size: 7.5px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; opacity: 0.95; }
+    .kp-logo { width: 38px; height: 38px; object-fit: contain; background: rgba(255,255,255,0.12); border-radius: 6px; padding: 2px; flex-shrink: 0; }
+    .kp-kop { text-align: center; flex: 1; line-height: 1.18; }
+    .kp-kop .k1 { font-size: 7.5px; font-weight: 600; text-transform: uppercase; }
     .kp-kop .k2 { font-size: 8px; font-weight: 700; text-transform: uppercase; }
-    .kp-kop .k3 { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; margin: 1px 0; color: #fef08a; }
+    .kp-kop .k3 { font-size: 11px; font-weight: 800; margin: 1px 0; color: #fef08a; }
     .kp-kop .k4 { font-size: 6.5px; opacity: 0.9; }
+    .kp-badge-bar { text-align: center; font-size: 9px; font-weight: 800; letter-spacing: 2px; color: var(--kp-accent); padding: 4px 0 2px; position: relative; z-index: 2; }
 
-    .kp-badge-bar {
-      text-align: center;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--primary);
-      padding: 4px 0 2px;
-      position: relative;
-      z-index: 2;
-    }
+    .kp-watermark-logo { position: absolute; top: 56%; left: 50%; transform: translate(-50%, -50%); width: 135px; height: 135px; object-fit: contain; opacity: 0.08; pointer-events: none; z-index: 1; }
+    .kp-watermark-text { position: absolute; top: 58%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 18px; font-weight: 800; letter-spacing: 2px; color: #0f172a; opacity: 0.05; white-space: nowrap; pointer-events: none; z-index: 1; text-transform: uppercase; }
 
-    /* Watermark */
-    .kp-watermark-logo {
-      position: absolute;
-      top: 56%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 135px;
-      height: 135px;
-      object-fit: contain;
-      opacity: 0.08;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .kp-watermark-text {
-      position: absolute;
-      top: 58%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-18deg);
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: #0f172a;
-      opacity: 0.05;
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 1;
-      text-transform: uppercase;
-    }
-
-    .kp-body {
-      flex: 1;
-      display: flex;
-      gap: 12px;
-      padding: 6px 14px 4px;
-      position: relative;
-      z-index: 2;
-    }
-    .kp-foto-wrap {
-      width: 82px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .kp-foto {
-      width: 82px;
-      height: 108px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 2px solid var(--kp-accent);
-      background: #e2e8f0;
-    }
-    .kp-info {
-      flex: 1;
-      font-size: 9px;
-      line-height: 1.42;
-    }
+    .kp-body { flex: 1; display: flex; gap: 12px; padding: 6px 14px 4px; position: relative; z-index: 2; }
+    .kp-foto-wrap { width: 82px; flex-shrink: 0; }
+    .kp-foto { width: 82px; height: 108px; object-fit: cover; border-radius: 6px; border: 2px solid var(--kp-accent); background: #e2e8f0; }
+    .kp-info { flex: 1; font-size: 9px; line-height: 1.42; }
     .kp-info table { width: 100%; border-collapse: collapse; font-size: 9px; }
-    .kp-info td {
-      border: none;
-      padding: 1.5px 2px;
-      vertical-align: top;
-      background: transparent !important;
-    }
+    .kp-info td { border: none; padding: 1.5px 2px; vertical-align: top; background: transparent !important; }
     .kp-info td.lbl { width: 74px; font-weight: 600; color: #334155; }
     .kp-info td.sep { width: 8px; }
     .kp-info td.val { font-weight: 700; color: #0f172a; }
 
-    .kp-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding: 0 14px 9px;
-      font-size: 7.5px;
-      position: relative;
-      z-index: 2;
-    }
+    .kp-footer { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px 9px; font-size: 7.5px; position: relative; z-index: 2; }
     .kp-note { color: #64748b; max-width: 190px; line-height: 1.25; }
-    .kp-ttd-box {
-      text-align: center;
-      min-width: 150px;
-      position: relative;
-      line-height: 1.2;
-    }
-    .kp-ttd-img-wrap {
-      height: 30px;
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+    .kp-ttd-box { text-align: center; min-width: 150px; position: relative; line-height: 1.2; }
+    .kp-ttd-img-wrap { height: 30px; position: relative; display: flex; justify-content: center; align-items: center; }
     .kp-ttd-img { max-height: 30px; object-fit: contain; position: relative; z-index: 2; }
-    .kp-cap-img {
-      position: absolute;
-      left: 16px;
-      top: -6px;
-      width: 42px;
-      height: 42px;
-      object-fit: contain;
-      opacity: 0.72;
-      z-index: 1;
-    }
+    .kp-cap-img { position: absolute; left: 16px; top: -6px; width: 42px; height: 42px; object-fit: contain; opacity: 0.72; z-index: 1; }
     .kp-kepsek-name { font-weight: 700; text-decoration: underline; }
 
-    /* ===== MODE CETAK (PRINT) ===== */
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: fixed;
-        top: 10mm;
-        left: 10mm;
-        transform: scale(1);
-      }
-      .kartu-pelajar {
-        width: 85.6mm !important;
-        height: 54mm !important;
-        box-shadow: none !important;
-        border: 0.5pt solid #94a3b8 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
+      #printArea { position: fixed; top: 10mm; left: 10mm; transform: scale(1); }
+      .kartu-pelajar { width: 85.6mm !important; height: 54mm !important; box-shadow: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
 <body>
-
-  <!-- HALAMAN LOGIN -->
   <div id="loginView">
     <div class="login-card">
       <span class="login-badge">ADMINISTRATOR</span>
@@ -485,7 +226,6 @@
     </div>
   </div>
 
-  <!-- DASHBOARD UTAMA -->
   <div id="appView">
     <nav class="navbar">
       <div>
@@ -495,7 +235,6 @@
       <button class="btn btn-secondary btn-sm" onclick="logout()">Keluar</button>
     </nav>
 
-    <!-- RUNNING TEXT SEKOLAH (HIJAU MUDA) -->
     <div class="running-text-bar" role="region" aria-label="Pengumuman Sekolah">
       <div class="running-text-label">INFO SEKOLAH</div>
       <div class="running-text-viewport">
@@ -514,17 +253,16 @@
         <button class="tab-btn" onclick="switchTab('tabPassword', this)">Keamanan</button>
       </div>
 
-      <!-- TAB 1: CETAK KARTU PELAJAR -->
       <div id="tabCetak" class="panel active">
         <h2 class="panel-title">Desain & Cetak Kartu Pelajar (CR80 Profesional)</h2>
+        <div id="cetakAlert" class="alert"></div>
         <div class="cetak-layout">
-          <!-- KOLOM KIRI: INPUT -->
           <div>
             <div class="section-box">
-              <h3>1. Pilih Mode Data Siswa</h3>
+              <h3>1. Data Siswa (Sheets / Manual)</h3>
               <div class="grid-2">
                 <div class="form-group">
-                  <label>Ambil dari Google Sheets</label>
+                  <label>Pilih Siswa dari Google Sheets</label>
                   <select id="pilihSiswaSelect" onchange="isiFormDariSheets(this.value)">
                     <option value="">-- Mode Input Manual / Pilih Siswa --</option>
                   </select>
@@ -532,7 +270,7 @@
                 <div class="form-group">
                   <label>Tema Warna Kartu</label>
                   <select id="kpTheme" onchange="updateCardTheme(this.value)">
-                    <option value="theme-navy">Navy Royal Gold (Elegan)</option>
+                    <option value="theme-navy">Navy Royal Gold</option>
                     <option value="theme-emerald">Emerald Classic Gold</option>
                     <option value="theme-slate">Midnight Slate Blue</option>
                     <option value="theme-burgundy">Burgundy Prestige</option>
@@ -540,117 +278,68 @@
                 </div>
               </div>
               <div class="grid-2">
-                <div class="form-group">
-                  <label>Nama Lengkap</label>
-                  <input type="text" id="kpNama" value="BUDI SANTOSO" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Tempat & Tanggal Lahir</label>
-                  <input type="text" id="kpTtl" value="Nanga Pinoh, 12 Mei 2009" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>NIS</label>
-                  <input type="text" id="kpNis" value="24251001" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>NISN</label>
-                  <input type="text" id="kpNisn" value="0091234567" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Kelas</label>
-                  <input type="text" id="kpKelas" value="X IPA 1" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Alamat</label>
-                  <input type="text" id="kpAlamat" value="Jl. Kota Baru, Nanga Pinoh" oninput="renderKartu()" />
-                </div>
+                <div class="form-group"><label>Nama Lengkap</label><input type="text" id="kpNama" value="BUDI SANTOSO" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Tempat & Tanggal Lahir</label><input type="text" id="kpTtl" value="Nanga Pinoh, 12 Mei 2009" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>NIS</label><input type="text" id="kpNis" value="24251001" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>NISN</label><input type="text" id="kpNisn" value="0091234567" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Kelas</label><input type="text" id="kpKelas" value="X IPA 1" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Alamat</label><input type="text" id="kpAlamat" value="Jl. Kota Baru, Nanga Pinoh" oninput="renderKartu()" /></div>
               </div>
               <div class="grid-2">
+                <div class="form-group"><label>Upload Foto Manual</label><input type="file" id="kpFotoFile" accept="image/*" onchange="loadImageInput(this, 'foto')" /></div>
                 <div class="form-group">
-                  <label>Upload Foto Manual</label>
-                  <input type="file" id="kpFotoFile" accept="image/*" onchange="loadImageInput(this, 'foto')" />
-                </div>
-                <div class="form-group">
-                  <label>Link Foto Google Drive / Spreadsheet</label>
-                  <input type="url" id="kpFotoLink" placeholder="https://drive.google.com/drive/u/0/folders/1FF_GGAu4Alurmh9qVVPXd9Gw4ctcw8D4" onchange="loadFotoDariDrive(this.value)" />
+                  <label>Link Foto / Folder Google Drive</label>
+                  <input type="url" id="kpFotoLink" placeholder="https://drive.google.com/file/d/... atau folders/..." onchange="loadFotoDariDrive(this.value)" />
                 </div>
               </div>
+              <button type="button" id="btnSyncSiswa" class="btn btn-secondary btn-sm" onclick="simpanPerubahanSiswaKeSheets()">
+                Simpan Perubahan Data & Foto ke Sheets
+              </button>
             </div>
 
             <div class="section-box">
               <h3>2. Kop Kartu & Impor Logo</h3>
               <div class="grid-2">
-                <div class="form-group">
-                  <label>Baris 1 (Pemerintah Provinsi)</label>
-                  <input type="text" id="kpKop1" value="PEMERINTAH PROVINSI KALIMANTAN BARAT" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Baris 2 (Dinas)</label>
-                  <input type="text" id="kpKop2" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Baris 3 (Nama Sekolah)</label>
-                  <input type="text" id="kpKop3" value="SMA NEGERI 1 NANGA PINOH" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Baris 4 (Alamat Sekolah)</label>
-                  <input type="text" id="kpKop4" value="Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Impor Logo Provinsi</label>
-                  <input type="file" accept="image/*" onchange="loadImageInput(this, 'logoProv')" />
-                </div>
-                <div class="form-group">
-                  <label>Impor Logo Sekolah</label>
-                  <input type="file" accept="image/*" onchange="loadImageInput(this, 'logoSekolah')" />
-                </div>
+                <div class="form-group"><label>Baris 1</label><input type="text" id="kpKop1" value="PEMERINTAH PROVINSI KALIMANTAN BARAT" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Baris 2</label><input type="text" id="kpKop2" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Baris 3</label><input type="text" id="kpKop3" value="SMA NEGERI 1 NANGA PINOH" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Baris 4</label><input type="text" id="kpKop4" value="Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Impor Logo Provinsi</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'logoProv')" /></div>
+                <div class="form-group"><label>Impor Logo Sekolah</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'logoSekolah')" /></div>
               </div>
             </div>
 
             <div class="section-box">
               <h3>3. Watermark & Pengesahan Kepala Sekolah</h3>
               <div class="grid-2">
-                <div class="form-group">
-                  <label>Watermark Tulisan Nama Sekolah</label>
-                  <input type="text" id="kpWmText" value="SMA NEGERI 1 NANGA PINOH" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Watermark Logo Sekolah (Opsional)</label>
-                  <input type="file" accept="image/*" onchange="loadImageInput(this, 'wmLogo')" />
-                </div>
-                <div class="form-group">
-                  <label>Tempat & Tanggal Terbit</label>
-                  <input type="text" id="kpTerbit" value="Nanga Pinoh, 23 Desember 2026" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Nama Kepala Sekolah</label>
-                  <input type="text" id="kpKepsek" placeholder="Nama Kepala Sekolah, S.Pd." oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>NIP Kepala Sekolah</label>
-                  <input type="text" id="kpNip" placeholder="19750101 200003 1 001" oninput="renderKartu()" />
-                </div>
-                <div class="form-group">
-                  <label>Impor TTD Kepala Sekolah (PNG)</label>
-                  <input type="file" accept="image/*" onchange="loadImageInput(this, 'ttd')" />
-                </div>
-                <div class="form-group">
-                  <label>Impor Cap Sekolah (PNG)</label>
-                  <input type="file" accept="image/*" onchange="loadImageInput(this, 'cap')" />
-                </div>
+                <div class="form-group"><label>Watermark Tulisan Nama Sekolah</label><input type="text" id="kpWmText" value="SMA NEGERI 1 NANGA PINOH" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Watermark Logo Sekolah</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'wmLogo')" /></div>
+                <div class="form-group"><label>Tempat & Tanggal Terbit</label><input type="text" id="kpTerbit" value="Nanga Pinoh, 23 Desember 2026" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Nama Kepala Sekolah</label><input type="text" id="kpKepsek" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="kpNip" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Impor TTD Kepala Sekolah</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'ttd')" /></div>
+                <div class="form-group"><label>Impor Cap Sekolah</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'cap')" /></div>
               </div>
             </div>
           </div>
 
-          <!-- KOLOM KANAN: PREVIEW & CETAK -->
           <div class="preview-sticky">
-            <div style="font-size:12px; font-weight:700; color:#334155; letter-spacing:0.5px;">PRATINJAU KARTU PELAJAR (CR80: 85.6 × 54 mm)</div>
+            <div style="font-size:12px; font-weight:700; color:#334155;">PRATINJAU KARTU PELAJAR (CR80: 85.6 × 54 mm)</div>
+
+            <div class="color-toolbar">
+              <span style="font-size:11.5px; font-weight:600; color:#334155; margin-right:4px;">Warna:</span>
+              <button type="button" class="swatch-btn active" title="Navy Royal" style="background:#1e3a8a;" onclick="setPresetColor('theme-navy', this)"></button>
+              <button type="button" class="swatch-btn" title="Emerald" style="background:#059669;" onclick="setPresetColor('theme-emerald', this)"></button>
+              <button type="button" class="swatch-btn" title="Slate" style="background:#334155;" onclick="setPresetColor('theme-slate', this)"></button>
+              <button type="button" class="swatch-btn" title="Burgundy" style="background:#881337;" onclick="setPresetColor('theme-burgundy', this)"></button>
+              <input type="color" id="customHeaderColor" title="Warna Header Kustom" value="#1e3a8a" onchange="applyCustomColors()" />
+              <input type="color" id="customAccentColor" title="Warna Aksen Kustom" value="#d97706" onchange="applyCustomColors()" />
+            </div>
 
             <div id="printArea">
               <div id="kartuPreview" class="kartu-pelajar theme-navy">
                 <img id="pvWmLogo" class="kp-watermark-logo" alt="" style="display:none;" />
                 <div id="pvWmText" class="kp-watermark-text">SMA NEGERI 1 NANGA PINOH</div>
-
                 <div class="kp-header">
                   <img id="pvLogoProv" class="kp-logo" alt="Prov" />
                   <div class="kp-kop">
@@ -661,13 +350,9 @@
                   </div>
                   <img id="pvLogoSekolah" class="kp-logo" alt="Sekolah" />
                 </div>
-
                 <div class="kp-badge-bar">KARTU PELAJAR</div>
-
                 <div class="kp-body">
-                  <div class="kp-foto-wrap">
-                    <img id="pvFoto" class="kp-foto" alt="Foto" />
-                  </div>
+                  <div class="kp-foto-wrap"><img id="pvFoto" class="kp-foto" alt="Foto" /></div>
                   <div class="kp-info">
                     <table>
                       <tr><td class="lbl">Nama</td><td class="sep">:</td><td class="val" id="pvNama">BUDI SANTOSO</td></tr>
@@ -678,7 +363,6 @@
                     </table>
                   </div>
                 </div>
-
                 <div class="kp-footer">
                   <div class="kp-note">Kartu ini berlaku selama menjadi peserta didik aktif SMA Negeri 1 Nanga Pinoh.</div>
                   <div class="kp-ttd-box">
@@ -695,14 +379,11 @@
               </div>
             </div>
 
-            <button class="btn btn-success" onclick="window.print()" style="width:100%; max-width:428px;">
-              Cetak Kartu Pelajar (CR80)
-            </button>
+            <button class="btn btn-success" onclick="window.print()" style="width:100%; max-width:428px;">Cetak Kartu Pelajar (CR80)</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: DATA SISWA -->
       <div id="tabSiswa" class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2 class="panel-title" style="margin:0;">Daftar Siswa (Google Sheets)</h2>
@@ -712,124 +393,60 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>No</th>
-                <th>Nama Lengkap</th>
-                <th>NIS</th>
-                <th>NISN</th>
-                <th>TTL</th>
-                <th>Alamat</th>
-                <th>Aksi</th>
-              </tr>
+              <tr><th>No</th><th>Nama Lengkap</th><th>NIS</th><th>NISN</th><th>Kelas</th><th>TTL</th><th>Alamat</th><th>Aksi</th></tr>
             </thead>
             <tbody id="tabelSiswaBody">
-              <tr><td colspan="7" style="text-align:center; color:#64748b;">Klik "Muat Ulang Data" untuk menampilkan data.</td></tr>
+              <tr><td colspan="8" style="text-align:center; color:#64748b;">Klik "Muat Ulang Data" untuk menampilkan data.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- TAB 3: TAMBAH MANUAL -->
       <div id="tabTambah" class="panel">
         <h2 class="panel-title">Tambah Data Siswa Manual ke Google Sheets</h2>
         <div id="tambahAlert" class="alert"></div>
         <form id="formTambahSiswa">
           <div class="grid-2">
-            <div class="form-group">
-              <label>Nama Lengkap *</label>
-              <input type="text" id="inNama" required placeholder="Contoh: Budi Santoso" />
-            </div>
-            <div class="form-group">
-              <label>NIS</label>
-              <input type="text" id="inNis" placeholder="Nomor Induk Siswa" />
-            </div>
-            <div class="form-group">
-              <label>NISN</label>
-              <input type="text" id="inNisn" placeholder="Nomor Induk Siswa Nasional" />
-            </div>
-            <div class="form-group">
-              <label>Tempat, Tanggal Lahir</label>
-              <input type="text" id="inTtl" placeholder="Nanga Pinoh, 01 Januari 2009" />
-            </div>
+            <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="inNama" required /></div>
+            <div class="form-group"><label>NIS</label><input type="text" id="inNis" /></div>
+            <div class="form-group"><label>NISN</label><input type="text" id="inNisn" /></div>
+            <div class="form-group"><label>Kelas</label><input type="text" id="inKelas" placeholder="Contoh: X IPA 1" /></div>
+            <div class="form-group"><label>Tempat, Tanggal Lahir</label><input type="text" id="inTtl" /></div>
           </div>
-          <div class="form-group">
-            <label>Alamat Siswa</label>
-            <textarea id="inAlamat" rows="2" placeholder="Alamat lengkap siswa..."></textarea>
-          </div>
+          <div class="form-group"><label>Alamat Siswa</label><textarea id="inAlamat" rows="2"></textarea></div>
           <div class="grid-2">
-            <div class="form-group">
-              <label>Link Foto Google Drive (Opsional)</label>
-              <input type="url" id="inLinkFoto" placeholder="https://drive.google.com/drive/u/0/folders/1FF_GGAu4Alurmh9qVVPXd9Gw4ctcw8D4/..." />
-            </div>
-            <div class="form-group">
-              <label>Atau Upload Pas Foto ke Drive</label>
-              <input type="file" id="inFileFoto" accept="image/*" />
-            </div>
+            <div class="form-group"><label>Link Foto Google Drive (Opsional)</label><input type="url" id="inLinkFoto" /></div>
+            <div class="form-group"><label>Atau Upload Pas Foto ke Drive</label><input type="file" id="inFileFoto" accept="image/*" /></div>
           </div>
           <button type="submit" id="btnSimpanSiswa" class="btn btn-primary">Simpan ke Google Sheets</button>
         </form>
       </div>
 
-      <!-- TAB 4: PENGATURAN -->
       <div id="tabPengaturan" class="panel">
         <h2 class="panel-title">Pengaturan Instansi & Running Text</h2>
         <div id="configAlert" class="alert"></div>
         <form id="formPengaturan">
           <div class="grid-2">
-            <div class="form-group">
-              <label>Provinsi</label>
-              <input type="text" id="cfgProvinsi" value="PEMERINTAH PROVINSI KALIMANTAN BARAT" />
-            </div>
-            <div class="form-group">
-              <label>Dinas</label>
-              <input type="text" id="cfgDinas" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" />
-            </div>
-            <div class="form-group">
-              <label>Nama Sekolah</label>
-              <input type="text" id="cfgSekolah" value="SMA NEGERI 1 NANGA PINOH" />
-            </div>
-            <div class="form-group">
-              <label>Alamat Sekolah</label>
-              <input type="text" id="cfgAlamat" value="Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672" />
-            </div>
-            <div class="form-group">
-              <label>Nama Kepala Sekolah</label>
-              <input type="text" id="cfgKepsek" />
-            </div>
-            <div class="form-group">
-              <label>NIP Kepala Sekolah</label>
-              <input type="text" id="cfgNip" />
-            </div>
-            <div class="form-group">
-              <label>Tempat Terbit</label>
-              <input type="text" id="cfgTempat" value="Nanga Pinoh" />
-            </div>
-            <div class="form-group">
-              <label>Moto / Slogan</label>
-              <input type="text" id="cfgMoto" />
-            </div>
+            <div class="form-group"><label>Provinsi</label><input type="text" id="cfgProvinsi" value="PEMERINTAH PROVINSI KALIMANTAN BARAT" /></div>
+            <div class="form-group"><label>Dinas</label><input type="text" id="cfgDinas" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" /></div>
+            <div class="form-group"><label>Nama Sekolah</label><input type="text" id="cfgSekolah" value="SMA NEGERI 1 NANGA PINOH" /></div>
+            <div class="form-group"><label>Alamat Sekolah</label><input type="text" id="cfgAlamat" value="Jl. Kota Baru km. 1 Nanga Pinoh, Kab. Melawi, Pos: 79672" /></div>
+            <div class="form-group"><label>Nama Kepala Sekolah</label><input type="text" id="cfgKepsek" /></div>
+            <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="cfgNip" /></div>
+            <div class="form-group"><label>Tempat Terbit</label><input type="text" id="cfgTempat" value="Nanga Pinoh" /></div>
+            <div class="form-group"><label>Moto / Slogan</label><input type="text" id="cfgMoto" /></div>
           </div>
-          <div class="form-group">
-            <label>Teks Running Text Sekolah (Hijau Muda)</label>
-            <input type="text" id="cfgRunningText" placeholder="Kosongkan untuk otomatis memakai Nama Sekolah, Alamat, dan Moto..." />
-          </div>
+          <div class="form-group"><label>Teks Running Text Sekolah (Hijau Muda)</label><input type="text" id="cfgRunningText" /></div>
           <button type="submit" id="btnSimpanConfig" class="btn btn-primary">Simpan Pengaturan</button>
         </form>
       </div>
 
-      <!-- TAB 5: KEAMANAN -->
       <div id="tabPassword" class="panel">
         <h2 class="panel-title">Ubah Password Admin</h2>
         <div id="passAlert" class="alert"></div>
         <form id="formPassword" style="max-width:400px;">
-          <div class="form-group">
-            <label>Password Lama</label>
-            <input type="password" id="passLama" required />
-          </div>
-          <div class="form-group">
-            <label>Password Baru (min. 4 karakter)</label>
-            <input type="password" id="passBaru" required minlength="4" />
-          </div>
+          <div class="form-group"><label>Password Lama</label><input type="password" id="passLama" required /></div>
+          <div class="form-group"><label>Password Baru (min. 4 karakter)</label><input type="password" id="passBaru" required minlength="4" /></div>
           <button type="submit" id="btnUbahPass" class="btn btn-primary">Perbarui Password</button>
         </form>
       </div>
@@ -840,6 +457,8 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz7LMpFyp444GqC3gnwalYjNZHNPJU-hpkfpyWvRAFL-ok_AQ0--C3xr2xliMCmsodz/exec';
     const RUNNING_TEXT_STORAGE_KEY = 'sman1_np_running_text';
     let cacheSiswa = [];
+    let selectedRowIndex = null;
+    let uploadedFotoBase64 = '';
 
     function terapkanRunningText(customText, config = {}) {
       const el = document.getElementById('runningTextContent');
@@ -853,7 +472,25 @@
 
     function updateCardTheme(themeClass) {
       const card = document.getElementById('kartuPreview');
+      card.style.removeProperty('--kp-header-bg');
+      card.style.removeProperty('--kp-accent');
       card.className = 'kartu-pelajar ' + themeClass;
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function setPresetColor(themeClass, btn) {
+      document.getElementById('kpTheme').value = themeClass;
+      updateCardTheme(themeClass);
+      if (btn) btn.classList.add('active');
+    }
+
+    function applyCustomColors() {
+      const h = document.getElementById('customHeaderColor').value;
+      const a = document.getElementById('customAccentColor').value;
+      const card = document.getElementById('kartuPreview');
+      card.style.setProperty('--kp-header-bg', `linear-gradient(135deg, #0f172a 0%, ${h} 100%)`);
+      card.style.setProperty('--kp-accent', a);
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
     }
 
     function renderKartu() {
@@ -865,9 +502,7 @@
 
       document.getElementById('pvNama').textContent = document.getElementById('kpNama').value || '-';
       document.getElementById('pvTtl').textContent = document.getElementById('kpTtl').value || '-';
-      const nis = document.getElementById('kpNis').value || '-';
-      const nisn = document.getElementById('kpNisn').value || '-';
-      document.getElementById('pvNisNisn').textContent = `${nis} / ${nisn}`;
+      document.getElementById('pvNisNisn').textContent = `${document.getElementById('kpNis').value || '-'} / ${document.getElementById('kpNisn').value || '-'}`;
       document.getElementById('pvKelas').textContent = document.getElementById('kpKelas').value || '-';
       document.getElementById('pvAlamat').textContent = document.getElementById('kpAlamat').value || '-';
 
@@ -883,7 +518,10 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         const url = e.target.result;
-        if (target === 'foto') document.getElementById('pvFoto').src = url;
+        if (target === 'foto') {
+          uploadedFotoBase64 = url;
+          document.getElementById('pvFoto').src = url;
+        }
         if (target === 'logoProv') document.getElementById('pvLogoProv').src = url;
         if (target === 'logoSekolah') {
           document.getElementById('pvLogoSekolah').src = url;
@@ -894,44 +532,91 @@
           const wm = document.getElementById('pvWmLogo');
           wm.src = url; wm.style.display = 'block'; wm.dataset.custom = '1';
         }
-        if (target === 'ttd') {
-          const el = document.getElementById('pvTtd');
-          el.src = url; el.style.display = 'block';
-        }
-        if (target === 'cap') {
-          const el = document.getElementById('pvCap');
-          el.src = url; el.style.display = 'block';
-        }
+        if (target === 'ttd') { const el = document.getElementById('pvTtd'); el.src = url; el.style.display = 'block'; }
+        if (target === 'cap') { const el = document.getElementById('pvCap'); el.src = url; el.style.display = 'block'; }
       };
       reader.readAsDataURL(file);
     }
 
-    async function loadFotoDariDrive(link) {
-      if (!link) return;
+    function extractDriveFileId(link) {
+      if (!link) return '';
+      const m1 = String(link).match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = String(link).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m2 ? m2[1] : '';
+    }
+
+    async function loadFotoDariDrive(link, meta = {}) {
+      const fotoEl = document.getElementById('pvFoto');
+      const fileId = extractDriveFileId(link);
+      if (fileId) fotoEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+      if (!link && !meta.nis && !meta.nisn && !meta.nama) return;
+
       try {
-        const res = await callAPI('getFotoBase64', { linkOrId: link });
-        if (res.dataUrl) document.getElementById('pvFoto').src = res.dataUrl;
+        const res = await callAPI('getFotoBase64', {
+          linkOrId: link || '',
+          nama: meta.nama || document.getElementById('kpNama').value,
+          nis: meta.nis || document.getElementById('kpNis').value,
+          nisn: meta.nisn || document.getElementById('kpNisn').value
+        });
+        if (res && res.dataUrl) {
+          fotoEl.src = res.dataUrl;
+          if (res.fileId && !fileId) {
+            document.getElementById('kpFotoLink').value = `https://drive.google.com/file/d/${res.fileId}/view?usp=sharing`;
+          }
+        }
       } catch (e) {}
     }
 
     function isiFormDariSheets(index) {
-      if (index === '') return;
+      if (index === '') { selectedRowIndex = null; return; }
       const s = cacheSiswa[Number(index)];
       if (!s) return;
+      selectedRowIndex = s.rowIndex;
+      uploadedFotoBase64 = '';
       document.getElementById('kpNama').value = s.nama || '';
       document.getElementById('kpTtl').value = s.ttl || '';
       document.getElementById('kpNis').value = s.nis || '';
       document.getElementById('kpNisn').value = s.nisn || '';
+      document.getElementById('kpKelas').value = s.kelas || '';
       document.getElementById('kpAlamat').value = s.alamat || '';
       document.getElementById('kpFotoLink').value = s.linkFoto || '';
       renderKartu();
-      if (s.linkFoto) loadFotoDariDrive(s.linkFoto);
+      loadFotoDariDrive(s.linkFoto, s);
+    }
+
+    async function simpanPerubahanSiswaKeSheets() {
+      const btn = document.getElementById('btnSyncSiswa');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const payload = {
+          rowIndex: selectedRowIndex,
+          nama: document.getElementById('kpNama').value,
+          nis: document.getElementById('kpNis').value,
+          nisn: document.getElementById('kpNisn').value,
+          kelas: document.getElementById('kpKelas').value,
+          ttl: document.getElementById('kpTtl').value,
+          alamat: document.getElementById('kpAlamat').value,
+          linkFoto: document.getElementById('kpFotoLink').value,
+          fotoBase64: uploadedFotoBase64
+        };
+        const res = await callAPI(selectedRowIndex ? 'updateSiswa' : 'tambahSiswa', { payload });
+        showAlert('cetakAlert', res.pesan, res.status === 'sukses' ? 'success' : 'error');
+        if (res.status === 'sukses') {
+          if (res.linkFoto) document.getElementById('kpFotoLink').value = res.linkFoto;
+          uploadedFotoBase64 = '';
+          muatDataSiswa();
+        }
+      } catch (e) {
+        showAlert('cetakAlert', 'Gagal menyinkronkan data ke Google Sheets.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan Perubahan Data & Foto ke Sheets';
+      }
     }
 
     function pilihUntukCetak(index) {
       isiFormDariSheets(index);
-      const btn = document.querySelector('.tab-btn');
-      switchTab('tabCetak', btn);
+      switchTab('tabCetak', document.querySelector('.tab-btn'));
     }
 
     async function callAPI(action, payload = {}) {
@@ -961,7 +646,6 @@
     terapkanRunningText(savedRunningText);
     renderKartu();
 
-    // LOGIN
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btnLogin');
@@ -989,20 +673,19 @@
       document.getElementById('loginView').style.display = 'flex';
     }
 
-    // MUAT DATA SISWA
     async function muatDataSiswa() {
       const tbody = document.getElementById('tabelSiswaBody');
       const sel = document.getElementById('pilihSiswaSelect');
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat data...</td></tr>';
       try {
         const res = await callAPI('getDataSiswa');
         if (res.status === 'sukses') {
           cacheSiswa = res.data || [];
           sel.innerHTML = '<option value="">-- Mode Input Manual / Pilih Siswa --</option>' +
-            cacheSiswa.map((s, i) => `<option value="${i}">${s.nama} (${s.nis || s.nisn})</option>`).join('');
+            cacheSiswa.map((s, i) => `<option value="${i}">${s.nama} (${s.kelas || '-'} • ${s.nis || s.nisn})</option>`).join('');
 
           if (!cacheSiswa.length) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data siswa.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada data siswa.</td></tr>';
             return;
           }
           tbody.innerHTML = cacheSiswa.map((s, i) => `
@@ -1011,6 +694,7 @@
               <td><strong>${s.nama}</strong></td>
               <td>${s.nis}</td>
               <td>${s.nisn}</td>
+              <td>${s.kelas || '-'}</td>
               <td>${s.ttl}</td>
               <td>${s.alamat}</td>
               <td><button class="btn btn-primary btn-sm" onclick="pilihUntukCetak(${i})">Cetak</button></td>
@@ -1044,6 +728,7 @@
           nama: document.getElementById('inNama').value,
           nis: document.getElementById('inNis').value,
           nisn: document.getElementById('inNisn').value,
+          kelas: document.getElementById('inKelas').value,
           ttl: document.getElementById('inTtl').value,
           alamat: document.getElementById('inAlamat').value,
           linkFoto: document.getElementById('inLinkFoto').value,
@@ -1080,13 +765,11 @@
 
           if (c.provinsi) document.getElementById('kpKop1').value = c.provinsi;
           if (c.dinas) document.getElementById('kpKop2').value = c.dinas;
-          if (c.sekolah) {
-            document.getElementById('kpKop3').value = c.sekolah;
-            document.getElementById('kpWmText').value = c.sekolah;
-          }
+          if (c.sekolah) { document.getElementById('kpKop3').value = c.sekolah; document.getElementById('kpWmText').value = c.sekolah; }
           if (c.alamatSekolah) document.getElementById('kpKop4').value = c.alamatSekolah;
           if (c.kepsek) document.getElementById('kpKepsek').value = c.kepsek;
           if (c.nip) document.getElementById('kpNip').value = c.nip;
+          if (c.theme) { document.getElementById('kpTheme').value = c.theme; updateCardTheme(c.theme); }
 
           if (c.images) {
             if (c.images.logoDinas) document.getElementById('pvLogoProv').src = c.images.logoDinas;
@@ -1095,14 +778,8 @@
               const wm = document.getElementById('pvWmLogo');
               wm.src = c.images.logoSekolah; wm.style.display = 'block';
             }
-            if (c.images.ttd) {
-              const ttd = document.getElementById('pvTtd');
-              ttd.src = c.images.ttd; ttd.style.display = 'block';
-            }
-            if (c.images.cap) {
-              const cap = document.getElementById('pvCap');
-              cap.src = c.images.cap; cap.style.display = 'block';
-            }
+            if (c.images.ttd) { const ttd = document.getElementById('pvTtd'); ttd.src = c.images.ttd; ttd.style.display = 'block'; }
+            if (c.images.cap) { const cap = document.getElementById('pvCap'); cap.src = c.images.cap; cap.style.display = 'block'; }
           }
 
           renderKartu();
@@ -1126,7 +803,8 @@
           kepsek: document.getElementById('cfgKepsek').value,
           nip: document.getElementById('cfgNip').value,
           tempatTerbit: document.getElementById('cfgTempat').value,
-          moto: document.getElementById('cfgMoto').value
+          moto: document.getElementById('cfgMoto').value,
+          theme: document.getElementById('kpTheme').value
         };
         terapkanRunningText(runningTextInput, config);
         const res = await callAPI('simpanPengaturan', { config });
